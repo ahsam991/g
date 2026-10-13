@@ -1,167 +1,70 @@
 <x-layouts.public title="Study Abroad Consultancy" description="100% FREE education counselling and application processing. Dream to study abroad? Find the right path with Global Consultancy.">
-    {{-- HERO SLIDER with liquid-glass overlay --}}
-    <section class="relative overflow-hidden bg-gradient-to-b from-canvas to-white"
-             x-data="heroSlider()"
-             x-init="init()">
-        {{-- Decorative blobs --}}
-        <div class="pointer-events-none absolute -right-32 -top-24 z-10 h-96 w-96 rounded-full bg-orange/10 blur-3xl animate-pulse-slow"></div>
-        <div class="pointer-events-none absolute -left-40 bottom-0 z-10 h-80 w-80 rounded-full bg-navy/5 blur-3xl"></div>
+    {{-- CINEMATIC VIDEO HERO --}}
+    <section class="relative min-h-screen overflow-hidden bg-[hsl(201,100%,13%)]">
+        {{-- Fullscreen video --}}
+        <video autoplay loop muted playsinline
+               class="absolute inset-0 z-0 h-full w-full object-cover"
+               poster="">
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4" type="video/mp4">
+        </video>
+        {{-- Dark overlay for readability --}}
+        <div class="absolute inset-0 z-[1] bg-[hsl(201,100%,13%)]/60"></div>
 
-        @if($sliders->count())
-        {{-- Slides --}}
-        <div class="relative min-h-[600px] sm:min-h-[700px]">
-            @foreach($sliders as $i => $slide)
-            <div class="absolute inset-0 transition-opacity duration-700 ease-in-out"
-                 :class="active === {{ $i }} ? 'opacity-100 z-20' : 'opacity-0 z-0'"
-                 aria-hidden="active !== {{ $i }}">
-                {{-- Background image --}}
-                @if($slide->image)
-                <div class="absolute inset-0">
-                    <img src="{{ asset('storage/' . $slide->image) }}" alt=""
-                         class="h-full w-full object-cover"
-                         loading="{{ $i === 0 ? 'eager' : 'lazy' }}">
-                    <div class="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/60 to-navy/30"></div>
-                </div>
-                @else
-                <div class="absolute inset-0 bg-gradient-to-br from-navy via-navy-900 to-navy"></div>
-                @endif
+        {{-- Hero content --}}
+        <div class="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pb-40 pt-32 text-center sm:py-[90px]">
+            <h1 class="animate-fade-rise max-w-7xl text-5xl font-normal leading-[0.95] tracking-[-2.46px] text-white sm:text-7xl md:text-8xl"
+                style="font-family: 'Instrument Serif', serif">
+                Your dream to <em class="not-italic text-white/50">study abroad</em> —
+                <em class="not-italic text-white/50">just click &amp; achieve it.</em>
+            </h1>
 
-                {{-- Content --}}
-                <div class="relative z-10 mx-auto flex min-h-[600px] max-w-7xl items-center px-4 pt-24 pb-14 sm:min-h-[700px] sm:px-6 sm:pt-32 sm:pb-20">
-                    <div class="max-w-2xl" x-show="active === {{ $i }}"
-                         x-transition:enter="transition ease-out duration-700 delay-200"
-                         x-transition:enter-start="opacity-0 translate-y-6"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         x-transition:leave="transition ease-in duration-300"
-                         x-transition:leave-start="opacity-100"
-                         x-transition:leave-end="opacity-0">
-                        @if($slide->badge_text)
-                        <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm">
-                            <span class="relative flex h-2 w-2">
-                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange opacity-75"></span>
-                                <span class="relative inline-flex h-2 w-2 rounded-full bg-orange"></span>
-                            </span>
-                            {{ $slide->badge_text }}
-                        </span>
-                        @endif
-                        <h1 class="mt-4 font-display text-3xl leading-[1.1] text-white sm:mt-5 sm:text-5xl lg:text-6xl xl:text-[72px]">
-                            {!! $slide->title !!}
-                        </h1>
-                        @if($slide->subtitle)
-                        <p class="mt-4 max-w-lg text-base text-white/80 sm:mt-5 sm:text-lg">{{ $slide->subtitle }}</p>
-                        @endif
-                        <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:gap-4">
-                            @if($slide->cta_text && $slide->cta_link)
-                            <a href="{{ $slide->cta_link }}"
-                               class="glass-btn group relative overflow-hidden rounded-full border border-white/30 bg-white/15 px-7 py-3.5 text-center font-semibold text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/25 hover:shadow-xl active:scale-[.98]">
-                                <span class="relative z-10">{{ $slide->cta_text }}</span>
-                                <span class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"></span>
-                            </a>
-                            @endif
-                            @if($slide->cta2_text && $slide->cta2_link)
-                            <a href="{{ $slide->cta2_link }}"
-                               class="rounded-full border border-white/30 bg-white/10 px-7 py-3.5 text-center font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/20 active:scale-[.98]">
-                                {{ $slide->cta2_text }}
-                            </a>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endforeach
+            <p class="animate-fade-rise-delay mt-8 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">
+                We're guiding ambitious students to world-class universities. From first counselling to campus arrival, Global Consultancy handles every step — for free.
+            </p>
 
-            {{-- Floating glass cards --}}
-            <div class="pointer-events-none absolute inset-0 z-30">
-                <div class="absolute -left-2 top-1/3 hidden rounded-2xl border border-white/40 bg-white/15 px-4 py-3 shadow-lg backdrop-blur-xl sm:block sm:-left-4 sm:px-5 sm:py-4 animate-float-left lg:left-auto lg:right-[30%] lg:top-1/4">
-                    <div class="flex items-center gap-3">
-                        <span class="grid h-9 w-9 place-items-center rounded-full bg-success/20 text-white sm:h-10 sm:w-10">
-                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>
-                        </span>
-                        <div><p class="text-xs text-white/70">Visa Approved</p><p class="text-sm font-semibold text-white sm:text-base">UK Student Visa</p></div>
-                    </div>
-                </div>
-                <div class="absolute -right-2 bottom-1/4 hidden rounded-2xl border border-white/40 bg-white/15 px-4 py-3 shadow-lg backdrop-blur-xl sm:block sm:-right-4 sm:px-5 sm:py-4 animate-float-right lg:right-[10%] lg:bottom-1/3">
-                    <div class="flex items-center gap-3">
-                        <span class="grid h-9 w-9 place-items-center rounded-full bg-orange/20 text-white sm:h-10 sm:w-10">🎓</span>
-                        <div><p class="text-xs text-white/70">Offer Received</p><p class="text-sm font-semibold text-white sm:text-base">Conditional Offer</p></div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Slide indicators --}}
-            @if($sliders->count() > 1)
-            <div class="absolute bottom-8 left-1/2 z-30 flex -translate-x-1/2 gap-2.5">
-                @foreach($sliders as $i => $slide)
-                <button @click="goTo({{ $i }})" class="group relative h-3 w-3 rounded-full transition-all duration-300"
-                        :class="active === {{ $i }} ? 'bg-white w-8' : 'bg-white/40 hover:bg-white/70'"
-                        aria-label="Go to slide {{ $i + 1 }}">
-                </button>
-                @endforeach
-            </div>
-
-            {{-- Nav arrows --}}
-            <button @click="prev()" class="absolute left-4 top-1/2 z-30 hidden -translate-y-1/2 rounded-full border border-white/20 bg-white/10 p-3 text-white backdrop-blur-sm transition-all hover:bg-white/20 sm:block" aria-label="Previous slide">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
-            </button>
-            <button @click="next()" class="absolute right-4 top-1/2 z-30 hidden -translate-y-1/2 rounded-full border border-white/20 bg-white/10 p-3 text-white backdrop-blur-sm transition-all hover:bg-white/20 sm:block" aria-label="Next slide">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-            </button>
-            @endif
+            <a href="{{ route('contact') }}"
+               class="animate-fade-rise-delay-2 liquid-glass mt-12 cursor-pointer rounded-full px-14 py-5 text-base text-white transition-transform hover:scale-[1.03]">
+                Begin Journey
+            </a>
         </div>
-        @else
-        {{-- Fallback static hero when no slides in DB --}}
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-24 pb-14 sm:px-6 sm:pt-32 sm:pb-20 lg:grid-cols-2 lg:gap-12">
-            <div x-data x-intersect.once="$el.classList.add('animate-rise')" class="opacity-0">
-                <span class="inline-flex items-center gap-2 rounded-full bg-orange/10 px-4 py-1.5 text-sm font-medium text-orange">
-                    <span class="relative flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange opacity-75"></span>
-                        <span class="relative inline-flex h-2 w-2 rounded-full bg-orange"></span>
+
+        {{-- Floating glass cards --}}
+        <div class="pointer-events-none absolute inset-0 z-10">
+            <div class="absolute right-[8%] top-[28%] hidden animate-float-left rounded-2xl border border-white/20 bg-white/10 px-5 py-4 shadow-lg backdrop-blur-xl lg:block">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-green-500/20 text-white">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>
                     </span>
-                    100% FREE Counselling &amp; Application Processing
-                </span>
-                <h1 class="mt-4 font-display text-3xl leading-[1.1] text-navy sm:mt-5 sm:text-5xl lg:text-6xl xl:text-[72px]">
-                    Dream to Study Abroad? <span class="italic text-orange">Just Click &amp; Achieve It</span>
-                </h1>
-                <p class="mt-4 max-w-lg text-base text-muted sm:mt-5 sm:text-lg">{{ settings('company.subtagline', 'Find The Right Path with Global Consultancy!') }}</p>
-                <div class="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:gap-4">
-                    <a href="{{ route('contact') }}" class="group relative overflow-hidden rounded-full bg-navy px-7 py-3.5 text-center font-semibold text-white shadow-glass transition-all duration-300 hover:bg-navy-700 hover:shadow-lg active:scale-[.98]">
-                        <span class="relative z-10">Book Free Counselling</span>
-                        <span class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"></span>
-                    </a>
-                    <a href="{{ route('courses') }}" class="rounded-full border border-navy/20 bg-white px-7 py-3.5 text-center font-semibold text-navy transition-all duration-300 hover:border-orange hover:text-orange active:scale-[.98]">Check Eligibility</a>
+                    <div><p class="text-xs text-white/60">Visa Approved</p><p class="text-sm font-semibold text-white">UK Student Visa</p></div>
                 </div>
             </div>
-            <div x-data x-intersect.once="$el.classList.add('animate-rise')" class="relative opacity-0 [animation-delay:150ms]">
-                <div class="aspect-[4/5] max-h-[420px] overflow-hidden rounded-3xl bg-gradient-to-br from-navy to-navy-900 shadow-glass sm:max-h-none">
-                    <div class="flex h-full flex-col items-center justify-center p-6 text-center text-white/90 sm:p-8">
-                        <svg class="h-16 w-16 text-orange sm:h-20 sm:w-20 animate-float" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"/></svg>
-                        <p class="mt-4 font-display text-xl sm:mt-6 sm:text-2xl">Pathway to<br>International Education</p>
-                        <p class="mt-3 text-sm text-white/60">Transforming Futures Since Day One</p>
-                    </div>
+            <div class="absolute bottom-[30%] left-[6%] hidden animate-float-right rounded-2xl border border-white/20 bg-white/10 px-5 py-4 shadow-lg backdrop-blur-xl lg:block">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-orange/20 text-white">🎓</span>
+                    <div><p class="text-xs text-white/60">Offer Received</p><p class="text-sm font-semibold text-white">Conditional Offer</p></div>
                 </div>
             </div>
         </div>
-        @endif
     </section>
 
     {{-- TRUST STRIP — animated counters --}}
-    <section class="border-y border-line bg-white py-8 sm:py-10" x-data="counterStrip()" x-intersect.once="start()">
+    <section class="border-y border-white/10 bg-[hsl(201,100%,13%)] py-8 sm:py-10" x-data="counterStrip()" x-intersect.once="start()">
         <div class="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 sm:grid-cols-4 sm:px-6">
             <div class="text-center">
-                <p class="font-display text-3xl text-navy sm:text-4xl" x-text="students + '+'">0+</p>
-                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-muted">Students Placed</p>
+                <p class="font-display text-3xl text-white sm:text-4xl" x-text="students + '+'">0+</p>
+                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-white/40">Students Placed</p>
             </div>
             <div class="text-center">
-                <p class="font-display text-3xl text-navy sm:text-4xl" x-text="universities + '+'">0+</p>
-                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-muted">Partner Universities</p>
+                <p class="font-display text-3xl text-white sm:text-4xl" x-text="universities + '+'">0+</p>
+                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-white/40">Partner Universities</p>
             </div>
             <div class="text-center">
-                <p class="font-display text-3xl text-navy sm:text-4xl" x-text="countries + '+'">0+</p>
-                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-muted">Countries</p>
+                <p class="font-display text-3xl text-white sm:text-4xl" x-text="countries + '+'">0+</p>
+                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-white/40">Countries</p>
             </div>
             <div class="text-center">
                 <p class="font-display text-3xl text-orange sm:text-4xl" x-text="followers.toLocaleString()">0</p>
-                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-muted">Facebook Followers</p>
+                <p class="mt-1 text-xs font-medium uppercase tracking-wide text-white/40">Facebook Followers</p>
             </div>
         </div>
     </section>
@@ -175,9 +78,7 @@
         </div>
 
         <div class="relative mt-10 sm:mt-16">
-            {{-- Mobile rail (left gutter) --}}
             <div aria-hidden="true" class="absolute left-4 top-0 h-full w-0.5 bg-gradient-to-b from-orange via-navy/30 to-navy/10 md:hidden"></div>
-            {{-- Desktop rail (centre) --}}
             <div aria-hidden="true" class="absolute left-1/2 top-0 hidden h-full w-0.5 -translate-x-1/2 bg-gradient-to-b from-orange via-navy/30 to-navy/10 md:block"></div>
 
             <ol class="space-y-6 md:space-y-0">
@@ -189,7 +90,6 @@
                     ['Get Admission', 'Offer letter, visa approval, accommodation and pre-departure briefing. A confident departure guaranteed.', 'M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z'],
                 ] as $i => $step)
                     <li x-data x-intersect.once="$el.classList.add('animate-rise')" class="relative opacity-0 pl-10 md:pl-0 md:grid md:grid-cols-2 md:gap-8 md:py-6 {{ $i % 2 ? 'md:[&>*:first-child]:col-start-2 md:[&>*:first-child]:text-left md:[&>*:last-child]:col-start-1 md:[&>*:last-child]:row-start-1' : '' }}" style="animation-delay: {{ $i * 100 }}ms">
-                        {{-- Mobile node --}}
                         <div aria-hidden="true" class="absolute left-2 top-6 h-4 w-4 rounded-full border-[3px] border-white bg-orange shadow md:hidden"></div>
                         <div class="{{ $i % 2 ? '' : 'md:text-right' }}">
                             <div class="group rounded-2xl border border-line bg-white p-5 shadow-glass transition-all duration-300 ease-rise hover:-translate-y-1 hover:shadow-lg hover:border-orange/30 sm:p-6">
@@ -201,7 +101,6 @@
                                 <p class="mt-2 text-sm leading-relaxed text-muted">{{ $step[1] }}</p>
                             </div>
                         </div>
-                        {{-- Desktop node --}}
                         <div aria-hidden="true" class="absolute left-1/2 top-8 hidden h-5 w-5 -translate-x-1/2 rounded-full border-4 border-white bg-orange shadow md:block"></div>
                         <div class="hidden md:block"></div>
                     </li>
@@ -210,7 +109,7 @@
         </div>
     </section>
 
-    {{-- DESTINATIONS with hover animations --}}
+    {{-- DESTINATIONS --}}
     <section class="bg-canvas py-14 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             <div class="flex flex-wrap items-end justify-between gap-3" x-data x-intersect.once="$el.classList.add('animate-rise')">
@@ -220,7 +119,6 @@
                 </div>
                 <a href="{{ route('destinations') }}" class="text-sm font-semibold text-orange transition-transform hover:translate-x-1 hover:underline">All destinations →</a>
             </div>
-
             <div class="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 @foreach($destinations as $i => $dest)
                     <a href="{{ route('destinations') }}" x-data x-intersect.once="$el.classList.add('animate-rise')" class="group overflow-hidden rounded-2xl border border-line bg-white opacity-0 shadow-glass transition-all duration-300 ease-rise hover:-translate-y-1.5 hover:shadow-lg" style="animation-delay: {{ $i * 80 }}ms">
@@ -236,7 +134,7 @@
         </div>
     </section>
 
-    {{-- SERVICES with icons and stagger animation --}}
+    {{-- SERVICES --}}
     <section class="py-14 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             <div class="text-center" x-data x-intersect.once="$el.classList.add('animate-rise')">
@@ -291,7 +189,7 @@
         </div>
     </section>
 
-    {{-- VISA SUCCESS STORIES — real students from the website --}}
+    {{-- VISA SUCCESS STORIES --}}
     <section class="py-14 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6">
             <div class="text-center" x-data x-intersect.once="$el.classList.add('animate-rise')">
@@ -325,13 +223,13 @@
         </div>
     </section>
 
-    {{-- WHATSAPP FLOATING BUTTON --}}
+    {{-- WHATSAPP --}}
     <a href="https://wa.me/447402993321" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
        class="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-300 hover:scale-110 active:scale-95 sm:bottom-8 sm:right-8">
         <svg class="h-7 w-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
     </a>
 
-    {{-- CTA with animated background --}}
+    {{-- CTA --}}
     <section class="relative overflow-hidden bg-navy py-14 sm:py-20">
         <div class="pointer-events-none absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-orange/20 blur-3xl animate-pulse-slow"></div>
         <div class="pointer-events-none absolute -right-24 top-1/4 h-56 w-56 rounded-full bg-navy-700/50 blur-3xl animate-pulse-slow [animation-delay:2s]"></div>
@@ -355,34 +253,6 @@
 @push('scripts')
 <script>
 document.addEventListener('alpine:init', () => {
-    Alpine.data('heroSlider', () => ({
-        active: 0,
-        total: {{ $sliders->count() }},
-        interval: null,
-        init() {
-            if (this.total > 1) {
-                this.startAutoplay();
-            }
-        },
-        startAutoplay() {
-            this.interval = setInterval(() => this.next(), 6000);
-        },
-        stopAutoplay() {
-            clearInterval(this.interval);
-        },
-        next() {
-            this.active = (this.active + 1) % this.total;
-        },
-        prev() {
-            this.active = (this.active - 1 + this.total) % this.total;
-        },
-        goTo(i) {
-            this.active = i;
-            this.stopAutoplay();
-            this.startAutoplay();
-        }
-    }));
-
     Alpine.data('counterStrip', () => ({
         students: 0,
         universities: 0,
@@ -403,7 +273,6 @@ document.addEventListener('alpine:init', () => {
             const step = (now) => {
                 const elapsed = now - start;
                 const progress = Math.min(elapsed / duration, 1);
-                // easeOutExpo
                 const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
                 this[prop] = Math.round(eased * target);
                 if (progress < 1) requestAnimationFrame(step);
