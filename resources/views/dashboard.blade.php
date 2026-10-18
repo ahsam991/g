@@ -5,24 +5,41 @@
     {{-- Stats --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat-card label="Students" :value="$studentCount" />
-        <x-stat-card label="Open leads" :value="$leadCount" tone="orange" />
-        <x-stat-card label="New enquiries" :value="$enquiryCount" tone="warning" />
-        <x-stat-card label="Universities" :value="$universityCount" />
+        <x-stat-card label="Open Leads" :value="$leadCount" tone="orange" />
+        <x-stat-card label="Active Applications" :value="$activeApplicationCount" tone="warning" />
+        <x-stat-card label="New Enquiries" :value="$enquiryCount" />
     </div>
 
-    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
-        <div class="rounded-xl border border-line bg-white p-4">
-            <p class="text-xs font-medium uppercase tracking-wider text-muted">Active destinations</p>
-            <p class="mt-1 text-2xl font-semibold text-navy">{{ $destinationCount }}</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-line bg-white/80 p-5 shadow-sm backdrop-blur-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Total Applications</p>
+            <p class="mt-1 font-display text-3xl font-bold text-navy">{{ $applicationCount }}</p>
         </div>
-        <div class="rounded-xl border border-line bg-white p-4">
-            <p class="text-xs font-medium uppercase tracking-wider text-muted">Partner universities</p>
-            <p class="mt-1 text-2xl font-semibold text-navy">{{ $universityCount }}</p>
+        <div class="rounded-2xl border border-line bg-white/80 p-5 shadow-sm backdrop-blur-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Partner Universities</p>
+            <p class="mt-1 font-display text-3xl font-bold text-navy">{{ $universityCount }}</p>
+        </div>
+        <div class="rounded-2xl border border-blue/10 bg-blue-sky/40 p-5 shadow-sm backdrop-blur-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue">Quick Actions</p>
+            <div class="mt-2 space-y-1">
+                @can('leads.manage')
+                <a href="{{ route('leads.create') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-navy hover:bg-white/60 transition">
+                    <svg class="h-4 w-4 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    Add Lead
+                </a>
+                @endcan
+                @can('create', App\Models\Application::class)
+                <a href="{{ route('applications.create') }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-navy hover:bg-white/60 transition">
+                    <svg class="h-4 w-4 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    New Application
+                </a>
+                @endcan
+            </div>
         </div>
     </div>
 
     {{-- Recent activity --}}
-    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
         {{-- Recent leads --}}
         <div class="rounded-2xl border border-line bg-white">
             <div class="flex items-center justify-between border-b border-line px-5 py-4">
@@ -56,17 +73,17 @@
         </div>
 
         {{-- Recent students --}}
-        <div class="rounded-2xl border border-line bg-white">
+        <div class="rounded-2xl border border-line bg-white/80 backdrop-blur-sm">
             <div class="flex items-center justify-between border-b border-line px-5 py-4">
                 <h3 class="font-display text-lg text-navy">Recent Students</h3>
                 @can('candidates.view')
-                    <a href="{{ route('candidates.index') }}" class="text-xs font-medium text-orange hover:underline">View all</a>
+                    <a href="{{ route('candidates.index') }}" class="text-xs font-medium text-blue hover:underline">View all</a>
                 @endcan
             </div>
             <div class="divide-y divide-line">
                 @forelse($recentStudents as $student)
                     <div class="flex items-center gap-3 px-5 py-3">
-                        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange/10 text-xs font-bold text-orange">
+                        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-sky text-xs font-bold text-blue">
                             {{ Str::upper(Str::substr($student->first_name, 0, 1)) }}{{ Str::upper(Str::substr($student->last_name, 0, 1)) }}
                         </div>
                         <div class="min-w-0 flex-1">
@@ -81,6 +98,32 @@
                     </div>
                 @empty
                     <p class="px-5 py-8 text-center text-sm text-muted">No students yet. Convert a lead or add one manually.</p>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- Recent applications --}}
+        <div class="rounded-2xl border border-line bg-white/80 backdrop-blur-sm">
+            <div class="flex items-center justify-between border-b border-line px-5 py-4">
+                <h3 class="font-display text-lg text-navy">Recent Applications</h3>
+                @can('applications.view')
+                    <a href="{{ route('applications.index') }}" class="text-xs font-medium text-blue hover:underline">View all</a>
+                @endcan
+            </div>
+            <div class="divide-y divide-line">
+                @forelse($recentApplications as $app)
+                    <a href="{{ route('applications.show', $app) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-canvas/50 transition-colors">
+                        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-navy/5 font-mono text-xs font-bold text-navy">
+                            A
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium text-ink">{{ $app->candidate->first_name }} {{ $app->candidate->last_name }}</p>
+                            <p class="text-xs text-muted">{{ $app->university?->name ?? '—' }} · {{ $app->created_at->diffForHumans() }}</p>
+                        </div>
+                        <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $app->status_color }}">{{ $app->status_label }}</span>
+                    </a>
+                @empty
+                    <p class="px-5 py-8 text-center text-sm text-muted">No applications yet.</p>
                 @endforelse
             </div>
         </div>

@@ -139,10 +139,86 @@
                         <dd>{{ $candidate->branch?->name ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-muted">Portal account</dt>
-                        <dd>{{ $candidate->user_id ? 'Active' : 'Not registered' }}</dd>
+                        <dt class="text-xs uppercase tracking-wide text-muted">Portal access</dt>
+                        <dd>
+                            @if($candidate->hasPortalAccess())
+                                <span class="inline-flex items-center gap-1 text-success">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                    Active
+                                </span>
+                            @else
+                                <span class="text-muted">Not set up</span>
+                            @endif
+                        </dd>
                     </div>
                 </dl>
+            </section>
+
+            {{-- Portal credential management (admin only) --}}
+            @if(auth()->user()->isAdmin())
+            <section x-data="{ open: false }" class="rounded-xl border border-line bg-white p-6 shadow-glass">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display text-base text-navy">Portal Account</h3>
+                    <button @click="open = !open" class="text-xs font-medium text-blue hover:underline">
+                        {{ $candidate->hasPortalAccess() ? 'Reset Password' : 'Grant Access' }}
+                    </button>
+                </div>
+
+                @if($candidate->hasPortalAccess())
+                    <p class="mt-2 text-xs text-muted">Student can log in to the portal.</p>
+                    <div x-show="open" x-cloak class="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                        <p class="text-xs font-medium text-amber-800">Reset portal password — student must change it on next login.</p>
+                        <form method="POST" action="{{ route('candidates.portal-password', $candidate) }}" class="space-y-3">
+                            @csrf
+                            <div>
+                                <x-input-label for="portal_new_password" value="New Password" />
+                                <x-text-input id="portal_new_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" required />
+                                <p class="mt-1 text-xs text-muted">Min. 8 chars, mixed case + number.</p>
+                            </div>
+                            <x-primary-button>Reset Password</x-primary-button>
+                        </form>
+                    </div>
+                @else
+                    <p class="mt-2 text-xs text-muted">Create a portal login for this student.</p>
+                    <div x-show="open" x-cloak class="mt-4 space-y-3 rounded-xl border border-blue/20 bg-blue-sky/30 p-4">
+                        <form method="POST" action="{{ route('candidates.portal-access', $candidate) }}" class="space-y-3">
+                            @csrf
+                            <div>
+                                <x-input-label for="portal_email" value="Portal Email" />
+                                <x-text-input id="portal_email" name="email" type="email" class="mt-1 block w-full"
+                                              :value="old('email', $candidate->email)" required />
+                                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                            </div>
+                            <div>
+                                <x-input-label for="portal_password" value="Initial Password" />
+                                <x-text-input id="portal_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" required />
+                                <p class="mt-1 text-xs text-muted">Min. 8 chars, mixed case + number.</p>
+                                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                            </div>
+                            <x-primary-button>Create Portal Account</x-primary-button>
+                        </form>
+                    </div>
+                @endif
+            </section>
+            @endif
+
+            {{-- Quick link to applications --}}
+            <section class="rounded-xl border border-line bg-blue-sky/30 p-5">
+                <h3 class="mb-3 font-display text-sm font-semibold text-blue uppercase tracking-wider">Applications</h3>
+                @can('create', App\Models\Application::class)
+                <a href="{{ route('applications.create', ['candidate' => $candidate->id]) }}"
+                   class="flex items-center gap-2 text-sm font-medium text-blue hover:underline">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    New Application
+                </a>
+                @endcan
+                @can('viewAny', App\Models\Application::class)
+                <a href="{{ route('applications.index', ['search' => $candidate->uid]) }}"
+                   class="mt-2 flex items-center gap-2 text-sm font-medium text-navy hover:text-blue">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+                    View Applications
+                </a>
+                @endcan
             </section>
 
             @if($candidate->notes)

@@ -9,8 +9,8 @@ Agents: read this file first. Work the first slice that is not `done`. Update it
 | 02 | docs/slices/02-admin-shell.md | done | |
 | 03 | docs/slices/03-leads.md | done | |
 | 04 | docs/slices/04-candidates.md | done | built before 03 |
-| 05 | docs/slices/05-documents.md | todo |
-| 06 | docs/slices/06-catalogue.md | todo |
+| 05 | docs/slices/05-documents.md | done | |
+| 06 | docs/slices/06-catalogue.md | in-progress |
 | 07 | docs/slices/07-applications.md | todo |
 | 08 | docs/slices/08-journey.md | todo |
 | 09 | docs/slices/09-operations.md | todo |

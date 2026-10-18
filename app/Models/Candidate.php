@@ -38,7 +38,7 @@ class Candidate extends Model
         'passport_number', 'passport_expiry', 'marital_status',
         'preferred_destination', 'preferred_level', 'preferred_subject',
         'preferred_intake', 'budget_per_year', 'budget_currency',
-        'assigned_to', 'branch_id', 'status', 'source', 'notes', 'user_id', 'archived_at',
+        'assigned_to', 'branch_id', 'status', 'source', 'notes', 'user_id', 'portal_user_id', 'archived_at',
     ];
 
     protected function casts(): array
@@ -79,6 +79,16 @@ class Candidate extends Model
     public function portalUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function portalAccount(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'portal_user_id');
+    }
+
+    public function hasPortalAccess(): bool
+    {
+        return $this->portal_user_id !== null;
     }
 
     public function addresses(): HasMany

@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\CandidateBulkController;
 use App\Http\Controllers\CandidateController;
 use App\Http\Controllers\CandidateImportController;
@@ -66,6 +67,17 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
     Route::get('candidates/{candidate}', [CandidateController::class, 'show'])->name('candidates.show');
     Route::post('candidates/{candidate}/archive', [CandidateController::class, 'archive'])->name('candidates.archive');
     Route::post('candidates/{candidate}/restore', [CandidateController::class, 'restore'])->name('candidates.restore');
+
+    // Portal credential assignment (admin only, but within the auth group)
+    Route::post('candidates/{candidate}/portal-access', [CandidateController::class, 'grantPortalAccess'])->name('candidates.portal-access');
+    Route::post('candidates/{candidate}/portal-password', [CandidateController::class, 'resetPortalPassword'])->name('candidates.portal-password');
+
+    // Applications
+    Route::resource('applications', ApplicationController::class)->except(['edit', 'update', 'destroy']);
+    Route::post('applications/{application}/transition', [ApplicationController::class, 'transition'])->name('applications.transition');
+    Route::post('applications/{application}/notes', [ApplicationController::class, 'addNote'])->name('applications.notes.store');
+    Route::post('applications/{application}/tasks', [ApplicationController::class, 'addTask'])->name('applications.tasks.store');
+    Route::post('tasks/{task}/complete', [ApplicationController::class, 'completeTask'])->name('tasks.complete');
 
     // Documents
     Route::prefix('admin/documents')->name('admin.documents.')->group(function () {

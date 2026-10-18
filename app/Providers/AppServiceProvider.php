@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Application;
 use App\Models\CandidateDocument;
 use App\Models\Course;
 use App\Models\Destination;
@@ -10,6 +11,7 @@ use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\University;
 use App\Models\User;
+use App\Policies\ApplicationPolicy;
 use App\Policies\CandidateDocumentPolicy;
 use App\Policies\CmsPolicy;
 use App\Services\Settings;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(CandidateDocument::class, CandidateDocumentPolicy::class);
+        Gate::policy(Application::class, ApplicationPolicy::class);
 
         $cmsPolicy = CmsPolicy::class;
         Gate::policy(Destination::class, $cmsPolicy);

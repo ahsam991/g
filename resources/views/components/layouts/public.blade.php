@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ $title ?? 'Study Abroad Consultancy' }} &middot; {{ settings('company.name', 'Global Consultancy') }}</title>
-    <meta name="description" content="{{ $description ?? settings('company.tagline') }}">
+    <title>{{ $title ?? 'Study Abroad Consultancy' }} &middot; {{ settings('company.name', 'Global Consultancy Education') }}</title>
+    <meta name="description" content="{{ $description ?? 'Explore international study opportunities with personalised guidance on university applications, scholarships and visa preparation.' }}">
 
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:title" content="{{ $title ?? settings('company.name') }}">
@@ -13,7 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -30,7 +30,7 @@
     </script>
 </head>
 <body class="bg-white font-sans text-ink antialiased">
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 
 <x-public.header />
 
@@ -39,6 +39,16 @@
 </main>
 
 <x-public.footer />
+
+{{-- Scroll reveal observer --}}
+<script>
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
+</script>
 
 @stack('scripts')
 </body>

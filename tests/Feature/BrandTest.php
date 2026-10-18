@@ -15,9 +15,9 @@ class BrandTest extends TestCase
     {
         $config = file_get_contents(base_path('tailwind.config.js'));
 
-        $this->assertStringContainsString('#0B2C5C', $config);
+        $this->assertStringContainsString('#0B1F3A', $config);
         $this->assertStringContainsString('#FF8C00', $config);
-        $this->assertStringContainsString('Instrument Serif', $config);
+        $this->assertStringContainsString('Plus Jakarta Sans', $config);
     }
 
     public function test_production_env_template_matches_hostinger_constraints(): void

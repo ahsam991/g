@@ -13,8 +13,8 @@ class SettingSeeder extends Seeder
         $settings = [
             // Company -----------------------------------------------------
             ['company.name', 'Global Consultancy Education', 'string', 'company', 'Company name'],
-            ['company.legal_name', 'GC CONSULTANCY LIMITED', 'string', 'company', 'Registered name'],
-            ['company.company_number', '02773896', 'string', 'company', 'Company number'],
+            ['company.legal_name', 'Global Consultancy Ltd', 'string', 'company', 'Registered name'],
+            ['company.company_number', '', 'string', 'company', 'Company number'],
             ['company.tagline', 'Your Dream to Study Abroad - Just Click & Achieve It', 'string', 'company', 'Tagline'],
             ['company.subtagline', 'Find The Right Path with Global Consultancy!', 'string', 'company', 'Secondary tagline'],
             ['company.email', 'info@gconsultancy.co.uk', 'string', 'company', 'Email'],
@@ -22,9 +22,9 @@ class SettingSeeder extends Seeder
             ['company.phone_uk', '+44 7402 993321', 'string', 'company', 'UK phone'],
             ['company.phone_bd_1', '+880 1744 742686', 'string', 'company', 'Bangladesh phone 1'],
             ['company.phone_bd_2', '+880 1935 017746', 'string', 'company', 'Bangladesh phone 2'],
-            ['company.address_london', 'Suite 3, 2nd Floor, LMC Business Wing, 38-44 Whitechapel Road, London', 'string', 'company', 'London office'],
-            ['company.address_khulna', 'House 52, Alingon House, Road 5, Nirala R/A, Khulna', 'string', 'company', 'Khulna office'],
-            ['company.registered_office', '283 Green Lanes, London N13 4XS', 'string', 'company', 'Registered office'],
+            ['company.address_london', 'Suite 3, 2nd Floor, LMC Business Wing, 38-44 Whitechapel Road, London, E1 1JX', 'string', 'company', 'London office'],
+            ['company.address_khulna', 'Alingon, House No-52, Road No-5, Nirala Residence Area, Khulna, Bangladesh', 'string', 'company', 'Khulna office'],
+            ['company.registered_office', '', 'string', 'company', 'Registered office'],
 
             // Social ------------------------------------------------------
             ['social.facebook', 'https://www.facebook.com/GCEduLimited', 'string', 'social', 'Facebook'],

@@ -14,6 +14,8 @@ use App\Services\Uid;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class CandidateController extends Controller
@@ -158,6 +160,51 @@ class CandidateController extends Controller
         $candidate->update(['archived_at' => null]);
 
         return redirect()->route('candidates.show', $candidate)->with('status', 'Student restored.');
+    }
+
+    /** Grant / reset portal access for this student. Admin only. */
+    public function grantPortalAccess(Request $request, Candidate $candidate): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+
+        $request->validate([
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', Password::min(8)->mixedCase()->numbers()],
+        ]);
+
+        $studentRole = Role::where('slug', Role::STUDENT)->firstOrFail();
+
+        $user = User::create([
+            'name' => $candidate->first_name.' '.$candidate->last_name,
+            'email' => $request->input('email'),
+            'password' => Hash::make($request->input('password')),
+            'role_id' => $studentRole->id,
+            'candidate_id' => $candidate->id,
+            'status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+
+        $candidate->update(['portal_user_id' => $user->id]);
+
+        return back()->with('status', "Portal account created for {$candidate->first_name}. Login: {$user->email}");
+    }
+
+    /** Reset portal password for an existing student account. Admin only. */
+    public function resetPortalPassword(Request $request, Candidate $candidate): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+
+        $request->validate([
+            'password' => ['required', Password::min(8)->mixedCase()->numbers()],
+        ]);
+
+        $user = User::where('candidate_id', $candidate->id)->firstOrFail();
+        $user->update([
+            'password' => Hash::make($request->input('password')),
+            'force_password_change' => true,
+        ]);
+
+        return back()->with('status', 'Portal password reset. The student must change it on next login.');
     }
 
     /** @return Collection<int, User> */
