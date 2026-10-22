@@ -1,108 +1,192 @@
 <x-layouts.crm :title="$candidate->full_name">
-    <x-page-header :title="$candidate->full_name" :subtitle="$candidate->uid.' · added '.$candidate->created_at->format('d M Y')">
-        <x-slot:actions>
-            @can('documents.view')
-                <a href="{{ route('admin.documents.candidate', $candidate) }}"
-                   class="rounded-xl bg-navy px-4 py-2 text-sm font-medium text-white">Documents</a>
-            @endcan
-            @can('update', $candidate)
-                <a href="{{ route('candidates.edit', $candidate) }}"
-                   class="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white">Edit</a>
-            @endcan
-            @can('archive', $candidate)
-                <form method="POST" action="{{ route($candidate->isArchived() ? 'candidates.restore' : 'candidates.archive', $candidate) }}">
-                    @csrf
-                    <button class="rounded-xl border border-line px-4 py-2 text-sm">
-                        {{ $candidate->isArchived() ? 'Restore' : 'Archive' }}
-                    </button>
-                </form>
-            @endcan
-        </x-slot:actions>
-    </x-page-header>
+    {{-- Header Banner Card --}}
+    <div class="apple-card mb-6 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-tr from-blue to-blue-bright text-lg font-bold text-white shadow-md ring-2 ring-white">
+                    {{ Str::upper(Str::substr($candidate->first_name, 0, 1)) }}{{ Str::upper(Str::substr($candidate->last_name, 0, 1)) }}
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h1 class="apple-heading text-2xl font-bold tracking-tight text-slate-900">{{ $candidate->full_name }}</h1>
+                        <x-status-badge :status="$candidate->status" />
+                        @if($candidate->isArchived())
+                            <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-300">Archived</span>
+                        @endif
+                    </div>
+                    <div class="mt-1 flex items-center gap-2 text-xs text-slate-500 font-medium">
+                        <span class="font-mono bg-slate-100 px-2 py-0.5 rounded-md text-slate-700 font-semibold">{{ $candidate->uid }}</span>
+                        <span>&bull;</span>
+                        <span>Registered {{ $candidate->created_at->format('d M Y') }}</span>
+                        <span>&bull;</span>
+                        <span>{{ $candidate->preferred_destination ?? 'No destination set' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                @can('documents.view')
+                    <x-secondary-button :href="route('admin.documents.candidate', $candidate)">
+                        <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/></svg>
+                        <span>Documents</span>
+                    </x-secondary-button>
+                @endcan
+
+                @can('update', $candidate)
+                    <x-secondary-button :href="route('candidates.edit', $candidate)">
+                        <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg>
+                        <span>Edit</span>
+                    </x-secondary-button>
+                @endcan
+
+                @can('archive', $candidate)
+                    <form method="POST" action="{{ route($candidate->isArchived() ? 'candidates.restore' : 'candidates.archive', $candidate) }}">
+                        @csrf
+                        <button type="submit" class="apple-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
+                            {{ $candidate->isArchived() ? 'Restore Student' : 'Archive' }}
+                        </button>
+                    </form>
+                @endcan
+            </div>
+        </div>
+    </div>
 
     @if($candidate->isArchived())
-        <div class="mb-4 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
-            This student is archived. Nothing new can be added until they are restored.
+        <div class="mb-6 rounded-2xl border border-amber-200/80 bg-amber-50/80 p-4 text-xs font-medium text-amber-900 shadow-sm backdrop-blur-sm">
+            <div class="flex items-center gap-2">
+                <svg class="h-4 w-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+                <span>This student record is currently archived. New applications or document changes are locked until restored.</span>
+            </div>
         </div>
     @endif
 
     <div class="grid gap-6 lg:grid-cols-3">
+        {{-- Primary 2-column content --}}
         <div class="space-y-6 lg:col-span-2">
-            <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                <h3 class="font-display text-xl text-navy">Personal</h3>
+            {{-- Personal Details --}}
+            <section class="apple-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="apple-subheading text-base font-bold text-slate-900">Personal & Identification</h3>
+                    <span class="apple-caption text-[10px] text-slate-400">Verified identity</span>
+                </div>
 
-                <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                    @foreach([
-                        'Email' => $candidate->email,
-                        'Phone' => $candidate->phone,
-                        'Date of birth' => $candidate->date_of_birth?->format('d M Y'),
-                        'Nationality' => $candidate->nationality,
-                        'Passport' => $candidate->passport_number,
-                        'Passport expiry' => $candidate->passport_expiry?->format('d M Y'),
-                    ] as $label => $value)
-                        <div>
-                            <dt class="text-xs uppercase tracking-wide text-muted">{{ $label }}</dt>
-                            <dd class="mt-0.5">{{ $value ?: '—' }}</dd>
-                        </div>
-                    @endforeach
+                <dl class="grid gap-4 sm:grid-cols-2 text-xs">
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Email Address</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->email ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Phone Number</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->phone ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date of Birth</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->date_of_birth?->format('d M Y') ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Nationality</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->nationality ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Passport Number</dt>
+                        <dd class="mt-1 font-mono font-semibold text-slate-800">{{ $candidate->passport_number ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Passport Expiry</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->passport_expiry?->format('d M Y') ?: '—' }}</dd>
+                    </div>
                 </dl>
             </section>
 
-            <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                <h3 class="font-display text-xl text-navy">Study plan</h3>
+            {{-- Study Plan --}}
+            <section class="apple-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="apple-subheading text-base font-bold text-slate-900">Academic Intent & Preferences</h3>
+                    <span class="apple-caption text-[10px] text-slate-400">Study plan</span>
+                </div>
 
-                <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                    @foreach([
-                        'Destination' => $candidate->preferred_destination,
-                        'Level' => $candidate->preferred_level,
-                        'Subject' => $candidate->preferred_subject,
-                        'Intake' => $candidate->preferred_intake,
-                        'Budget' => $candidate->budget_per_year ? $candidate->budget_currency.' '.number_format((float) $candidate->budget_per_year) : null,
-                        'Source' => $candidate->source,
-                    ] as $label => $value)
-                        <div>
-                            <dt class="text-xs uppercase tracking-wide text-muted">{{ $label }}</dt>
-                            <dd class="mt-0.5">{{ $value ?: '—' }}</dd>
-                        </div>
-                    @endforeach
+                <dl class="grid gap-4 sm:grid-cols-2 text-xs">
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Destination</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->preferred_destination ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Level</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->preferred_level ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Subject</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->preferred_subject ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Preferred Intake</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->preferred_intake ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Annual Budget</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">
+                            {{ $candidate->budget_per_year ? $candidate->budget_currency.' '.number_format((float) $candidate->budget_per_year) : '—' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Lead Source</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->source ?: 'Direct' }}</dd>
+                    </div>
                 </dl>
             </section>
 
-            <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                <h3 class="font-display text-xl text-navy">Qualifications</h3>
+            {{-- Qualifications --}}
+            <section class="apple-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="apple-subheading text-base font-bold text-slate-900">Academic Qualifications</h3>
+                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">{{ $candidate->qualifications->count() }}</span>
+                </div>
 
                 @if($candidate->qualifications->isEmpty())
-                    <p class="mt-3 text-sm text-muted">None recorded yet.</p>
+                    <p class="py-4 text-center text-xs font-medium text-slate-400">No prior qualifications recorded on this profile.</p>
                 @else
-                    <ul class="mt-4 divide-y divide-line">
+                    <ul class="divide-y divide-slate-100 text-xs">
                         @foreach($candidate->qualifications as $qualification)
-                            <li class="py-3">
-                                <p class="font-medium">{{ $qualification->level }} · {{ $qualification->subject }}</p>
-                                <p class="text-sm text-muted">
-                                    {{ $qualification->institution }}
-                                    @if($qualification->end_year) · {{ $qualification->end_year }} @endif
-                                    @if($qualification->grade) · {{ $qualification->grade }} @endif
-                                </p>
+                            <li class="py-3 flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="font-semibold text-slate-800">{{ $qualification->level }} in {{ $qualification->subject }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $qualification->institution }}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    @if($qualification->grade)
+                                        <span class="inline-block rounded-md bg-blue/10 px-2 py-0.5 text-[11px] font-bold text-blue">{{ $qualification->grade }}</span>
+                                    @endif
+                                    @if($qualification->end_year)
+                                        <p class="text-[10px] text-slate-400 mt-0.5">Graduated {{ $qualification->end_year }}</p>
+                                    @endif
+                                </div>
                             </li>
                         @endforeach
                     </ul>
                 @endif
             </section>
 
-            <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                <h3 class="font-display text-xl text-navy">English tests</h3>
+            {{-- English Tests --}}
+            <section class="apple-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="apple-subheading text-base font-bold text-slate-900">English Language Tests</h3>
+                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">{{ $candidate->englishTests->count() }}</span>
+                </div>
 
                 @if($candidate->englishTests->isEmpty())
-                    <p class="mt-3 text-sm text-muted">None recorded yet.</p>
+                    <p class="py-4 text-center text-xs font-medium text-slate-400">No English test certificates submitted yet.</p>
                 @else
-                    <ul class="mt-4 divide-y divide-line">
+                    <ul class="divide-y divide-slate-100 text-xs">
                         @foreach($candidate->englishTests as $test)
                             <li class="flex items-center justify-between py-3">
                                 <div>
-                                    <p class="font-medium">{{ $test->type }}</p>
-                                    <p class="text-sm text-muted">{{ $test->test_date?->format('d M Y') }}</p>
+                                    <p class="font-semibold text-slate-800">{{ $test->type }}</p>
+                                    <p class="text-[11px] text-slate-500">{{ $test->test_date?->format('d M Y') ?? 'Date not recorded' }}</p>
                                 </div>
-                                <p class="font-display text-2xl text-navy">{{ $test->overall }}</p>
+                                <div class="text-right">
+                                    <span class="apple-heading text-xl font-bold text-blue tabular-nums">{{ $test->overall }}</span>
+                                    <span class="block text-[10px] uppercase font-bold text-slate-400">Overall</span>
+                                </div>
                             </li>
                         @endforeach
                     </ul>
@@ -110,121 +194,132 @@
             </section>
         </div>
 
+        {{-- Sidebar 1-column content --}}
         <aside class="space-y-6">
-            <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                <h3 class="font-display text-xl text-navy">Profile completeness</h3>
+            {{-- Profile Completeness --}}
+            <section class="apple-card p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="apple-subheading text-sm font-bold text-slate-900">Profile Health</h3>
+                    <span class="apple-heading text-2xl font-bold {{ $candidate->completion_percent >= 80 ? 'text-emerald-600' : 'text-blue' }} tabular-nums">
+                        {{ $candidate->completion_percent }}%
+                    </span>
+                </div>
 
-                <p class="mt-2 font-display text-4xl text-orange">{{ $candidate->completion_percent }}%</p>
+                <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div class="h-full rounded-full transition-all duration-500 {{ $candidate->completion_percent >= 80 ? 'bg-emerald-500' : 'bg-blue' }}"
+                         style="width: {{ $candidate->completion_percent }}%"></div>
+                </div>
 
-                <ul class="mt-4 space-y-2 text-sm">
+                <ul class="mt-4 space-y-2 text-xs">
                     @foreach($breakdown as $section => $points)
-                        <li class="flex items-center justify-between">
-                            <span class="capitalize text-muted">{{ $section }}</span>
-                            <span>{{ round($points) }} / {{ App\Models\Candidate::COMPLETION_WEIGHTS[$section] }}</span>
+                        <li class="flex items-center justify-between py-1 border-b border-slate-50 last:border-0">
+                            <span class="capitalize text-slate-600 font-medium">{{ $section }}</span>
+                            <span class="font-semibold text-slate-800 tabular-nums">
+                                {{ round($points) }} <span class="text-slate-400">/ {{ App\Models\Candidate::COMPLETION_WEIGHTS[$section] }}</span>
+                            </span>
                         </li>
                     @endforeach
                 </ul>
             </section>
 
-            <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                <h3 class="font-display text-xl text-navy">Ownership</h3>
-
-                <dl class="mt-4 space-y-3 text-sm">
+            {{-- Ownership & Office --}}
+            <section class="apple-card p-6">
+                <h3 class="apple-subheading text-sm font-bold text-slate-900 mb-3">Ownership & Office</h3>
+                <dl class="space-y-3 text-xs">
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-muted">Consultant</dt>
-                        <dd>{{ $candidate->consultant?->name ?? 'Unassigned' }}</dd>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Consultant</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">{{ $candidate->consultant?->name ?? 'Unassigned' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-muted">Office</dt>
-                        <dd>{{ $candidate->branch?->name ?? '—' }}</dd>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Branch Office</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">{{ $candidate->branch?->name ?? 'Headquarters' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-muted">Portal access</dt>
-                        <dd>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Student Portal Access</dt>
+                        <dd class="mt-1">
                             @if($candidate->hasPortalAccess())
-                                <span class="inline-flex items-center gap-1 text-success">
-                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
-                                    Active
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-600/20">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                    Active Account
                                 </span>
                             @else
-                                <span class="text-muted">Not set up</span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                                    Not Configured
+                                </span>
                             @endif
                         </dd>
                     </div>
                 </dl>
             </section>
 
-            {{-- Portal credential management (admin only) --}}
+            {{-- Portal Credential Management (Admin Only) --}}
             @if(auth()->user()->isAdmin())
-            <section x-data="{ open: false }" class="rounded-xl border border-line bg-white p-6 shadow-glass">
+            <section x-data="{ open: false }" class="apple-card p-6">
                 <div class="flex items-center justify-between">
-                    <h3 class="font-display text-base text-navy">Portal Account</h3>
-                    <button @click="open = !open" class="text-xs font-medium text-blue hover:underline">
+                    <h3 class="apple-subheading text-sm font-bold text-slate-900">Portal Security</h3>
+                    <button @click="open = !open" class="text-xs font-semibold text-blue hover:text-blue-bright apple-press">
                         {{ $candidate->hasPortalAccess() ? 'Reset Password' : 'Grant Access' }}
                     </button>
                 </div>
 
                 @if($candidate->hasPortalAccess())
-                    <p class="mt-2 text-xs text-muted">Student can log in to the portal.</p>
-                    <div x-show="open" x-cloak class="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                        <p class="text-xs font-medium text-amber-800">Reset portal password — student must change it on next login.</p>
+                    <p class="mt-1 text-xs text-slate-500 font-medium">Candidate has an active login credential.</p>
+                    <div x-show="open" x-cloak class="mt-4 space-y-3 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
+                        <p class="text-xs font-semibold text-amber-900">Assign a new temporary password:</p>
                         <form method="POST" action="{{ route('candidates.portal-password', $candidate) }}" class="space-y-3">
                             @csrf
                             <div>
                                 <x-input-label for="portal_new_password" value="New Password" />
-                                <x-text-input id="portal_new_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" required />
-                                <p class="mt-1 text-xs text-muted">Min. 8 chars, mixed case + number.</p>
+                                <x-text-input id="portal_new_password" name="password" type="password" class="mt-1 block w-full text-xs" autocomplete="new-password" required />
+                                <p class="mt-1 text-[11px] text-slate-500">Min. 8 characters with mixed case & number.</p>
                             </div>
-                            <x-primary-button>Reset Password</x-primary-button>
+                            <x-primary-button>Update Password</x-primary-button>
                         </form>
                     </div>
                 @else
-                    <p class="mt-2 text-xs text-muted">Create a portal login for this student.</p>
+                    <p class="mt-1 text-xs text-slate-500 font-medium">Create a dedicated candidate portal login.</p>
                     <div x-show="open" x-cloak class="mt-4 space-y-3 rounded-xl border border-blue/20 bg-blue-sky/30 p-4">
                         <form method="POST" action="{{ route('candidates.portal-access', $candidate) }}" class="space-y-3">
                             @csrf
                             <div>
                                 <x-input-label for="portal_email" value="Portal Email" />
-                                <x-text-input id="portal_email" name="email" type="email" class="mt-1 block w-full"
+                                <x-text-input id="portal_email" name="email" type="email" class="mt-1 block w-full text-xs"
                                               :value="old('email', $candidate->email)" required />
-                                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                                <x-input-error :messages="$errors->get('email')" class="mt-1" />
                             </div>
                             <div>
                                 <x-input-label for="portal_password" value="Initial Password" />
-                                <x-text-input id="portal_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" required />
-                                <p class="mt-1 text-xs text-muted">Min. 8 chars, mixed case + number.</p>
-                                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                                <x-text-input id="portal_password" name="password" type="password" class="mt-1 block w-full text-xs" autocomplete="new-password" required />
+                                <p class="mt-1 text-[11px] text-slate-500">Min. 8 characters with mixed case & number.</p>
+                                <x-input-error :messages="$errors->get('password')" class="mt-1" />
                             </div>
-                            <x-primary-button>Create Portal Account</x-primary-button>
+                            <x-primary-button>Generate Login</x-primary-button>
                         </form>
                     </div>
                 @endif
             </section>
             @endif
 
-            {{-- Quick link to applications --}}
-            <section class="rounded-xl border border-line bg-blue-sky/30 p-5">
-                <h3 class="mb-3 font-display text-sm font-semibold text-blue uppercase tracking-wider">Applications</h3>
+            {{-- Quick Applications Link --}}
+            <section class="apple-card p-5 bg-gradient-to-br from-blue/5 via-white/80 to-blue/10 border-blue/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="apple-caption text-[11px] font-bold text-blue uppercase tracking-wider">Applications</span>
+                    <a href="{{ route('applications.index', ['search' => $candidate->uid]) }}" class="text-xs font-semibold text-blue hover:underline">View all</a>
+                </div>
                 @can('create', App\Models\Application::class)
                 <a href="{{ route('applications.create', ['candidate' => $candidate->id]) }}"
-                   class="flex items-center gap-2 text-sm font-medium text-blue hover:underline">
+                   class="apple-press mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-bright">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    New Application
-                </a>
-                @endcan
-                @can('viewAny', App\Models\Application::class)
-                <a href="{{ route('applications.index', ['search' => $candidate->uid]) }}"
-                   class="mt-2 flex items-center gap-2 text-sm font-medium text-navy hover:text-blue">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
-                    View Applications
+                    <span>Create New Application</span>
                 </a>
                 @endcan
             </section>
 
             @if($candidate->notes)
-                <section class="rounded-xl border border-line bg-white p-6 shadow-glass">
-                    <h3 class="font-display text-xl text-navy">Notes</h3>
-                    <p class="mt-3 whitespace-pre-line text-sm">{{ $candidate->notes }}</p>
+                <section class="apple-card p-6">
+                    <h3 class="apple-subheading text-sm font-bold text-slate-900 mb-2">Internal Notes</h3>
+                    <p class="whitespace-pre-line text-xs font-medium text-slate-600 leading-relaxed">{{ $candidate->notes }}</p>
                 </section>
             @endif
         </aside>

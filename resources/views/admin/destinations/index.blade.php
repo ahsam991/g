@@ -1,58 +1,64 @@
 <x-layouts.crm title="Destinations">
-    <x-page-header title="Destinations" description="Manage study abroad destinations shown on the public site.">
-        <a href="{{ route('admin.destinations.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-orange/90">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-            Add Destination
-        </a>
+    <x-page-header title="Study Destinations" subtitle="Countries and regions promoted to prospective candidates across the website and CRM.">
+        <x-slot:actions>
+            <x-primary-button :href="route('admin.destinations.create')">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>Add Destination</span>
+            </x-primary-button>
+        </x-slot:actions>
     </x-page-header>
 
-    @if(session('status'))
-        <div class="mb-4 rounded-lg bg-success/10 px-4 py-3 text-sm text-success">{{ session('status') }}</div>
-    @endif
-
     @if($destinations->isEmpty())
-        <x-empty-state title="No destinations" description="Add your first study abroad destination." />
+        <x-empty-state title="No study destinations configured" description="Add countries like United Kingdom, Canada, Australia to your offerings." />
     @else
-        <div class="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
-            <table class="min-w-full divide-y divide-line text-sm">
-                <thead class="bg-canvas">
-                    <tr>
-                        <th class="px-4 py-3 text-left font-medium text-muted">Flag</th>
-                        <th class="px-4 py-3 text-left font-medium text-muted">Name</th>
-                        <th class="px-4 py-3 text-left font-medium text-muted">Universities</th>
-                        <th class="px-4 py-3 text-left font-medium text-muted">Status</th>
-                        <th class="px-4 py-3 text-right font-medium text-muted">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @foreach($destinations as $dest)
-                        <tr class="hover:bg-canvas/50">
-                            <td class="px-4 py-3 text-2xl">{{ $dest->flag }}</td>
-                            <td class="px-4 py-3 font-medium text-ink">{{ $dest->name }}</td>
-                            <td class="px-4 py-3 text-muted">{{ $dest->universities_count }}</td>
-                            <td class="px-4 py-3">
-                                @if($dest->active)
-                                    <span class="inline-flex rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">Active</span>
-                                @else
-                                    <span class="inline-flex rounded-full bg-muted/10 px-2.5 py-0.5 text-xs font-medium text-muted">Inactive</span>
-                                @endif
-                                @if($dest->featured)
-                                    <span class="ml-1 inline-flex rounded-full bg-orange/10 px-2.5 py-0.5 text-xs font-medium text-orange">Featured</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.destinations.edit', $dest) }}" class="rounded-lg px-3 py-1.5 text-xs font-medium text-navy hover:bg-navy/5 transition">Edit</a>
-                                    <form method="POST" action="{{ route('admin.destinations.destroy', $dest) }}" onsubmit="return confirm('Delete this destination and all its universities?')">
-                                        @csrf @method('DELETE')
-                                        <button class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition">Delete</button>
-                                    </form>
-                                </div>
-                            </td>
+        <div class="apple-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
+                    <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/60 select-none">
+                        <tr>
+                            <th class="w-16 px-4 py-3.5">Flag</th>
+                            <th class="px-4 py-3.5">Destination Country</th>
+                            <th class="px-4 py-3.5">Affiliated Universities</th>
+                            <th class="px-4 py-3.5">Status</th>
+                            <th class="px-4 py-3.5 text-right">Actions</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white/50">
+                        @foreach($destinations as $dest)
+                            <tr class="group hover:bg-slate-50/70 transition-colors">
+                                <td class="px-4 py-3.5 text-2xl select-none">{{ $dest->flag }}</td>
+                                <td class="px-4 py-3.5 font-semibold text-slate-900 group-hover:text-blue transition-colors">{{ $dest->name }}</td>
+                                <td class="px-4 py-3.5">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums">
+                                        {{ $dest->universities_count }} {{ Str::plural('partner', $dest->universities_count) }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <x-status-badge :status="$dest->active ? 'active' : 'inactive'" />
+                                        @if($dest->featured)
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-300">
+                                                Featured
+                                            </span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3.5 text-right">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('admin.destinations.edit', $dest) }}" class="apple-press inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-blue hover:bg-blue/10 transition-colors">
+                                            Edit
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.destinations.destroy', $dest) }}" onsubmit="return confirm('Delete this destination and associated university entries?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="apple-press inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     @endif
 </x-layouts.crm>

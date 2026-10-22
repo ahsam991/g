@@ -1,113 +1,171 @@
 <x-layouts.crm :title="'Application '.$application->uid">
-    <x-page-header :title="'Application '.$application->uid"
-                   :subtitle="$application->candidate->first_name.' '.$application->candidate->last_name.' · '.$application->status_label">
-        <a href="{{ route('applications.index') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm text-muted hover:bg-canvas transition">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
-            All Applications
+    <div class="mb-4">
+        <a href="{{ route('applications.index') }}" class="apple-press inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+            <span>Back to Applications</span>
         </a>
-    </x-page-header>
+    </div>
 
-    @if(session('status'))
-        <div class="mb-4 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm text-success">{{ session('status') }}</div>
-    @endif
-
-    <div class="grid gap-6 lg:grid-cols-3">
-        {{-- Left: main content --}}
-        <div class="space-y-6 lg:col-span-2">
-            {{-- Status pipeline --}}
-            <div class="overflow-hidden rounded-2xl border border-line bg-white/80 backdrop-blur-sm">
-                <div class="border-b border-line bg-canvas/50 px-5 py-4">
-                    <h2 class="font-display text-base font-semibold text-navy">Application Status</h2>
+    {{-- Hero Card --}}
+    <div class="apple-card mb-6 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-tr from-navy to-slate-800 font-mono text-base font-bold text-white shadow-md ring-2 ring-white">
+                    APP
                 </div>
-                <div class="p-5">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="rounded-full px-4 py-1.5 text-sm font-semibold {{ $application->status_color }}">
-                            {{ $application->status_label }}
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h1 class="apple-heading text-2xl font-bold tracking-tight text-slate-900">{{ $application->uid }}</h1>
+                        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold {{ $application->status_color }} ring-1 ring-black/5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-current opacity-80"></span>
+                            <span>{{ $application->status_label }}</span>
                         </span>
-                        @if($application->submitted_at)
-                            <span class="text-xs text-muted">Submitted {{ $application->submitted_at->format('d M Y') }}</span>
-                        @endif
                     </div>
-
-                    @can('transition', $application)
-                    @if(!$application->isTerminal() && count($allowed) > 0)
-                    <div class="mt-4 border-t border-line pt-4">
-                        <p class="mb-2 text-xs font-medium text-muted uppercase tracking-wider">Move to Next Stage</p>
-                        <div class="flex flex-wrap gap-2">
-                            @foreach($allowed as $nextStatus)
-                            <form method="POST" action="{{ route('applications.transition', $application) }}"
-                                  @if(in_array($nextStatus, ['rejected','withdrawn','visa_refused'])) x-data="{open:false}" @endif>
-                                @csrf
-                                <input type="hidden" name="to_status" value="{{ $nextStatus }}">
-                                @if(in_array($nextStatus, ['rejected','withdrawn','visa_refused']))
-                                    <button type="button" @click="open=true"
-                                            class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 transition">
-                                        {{ App\Models\Application::STATUS_LABELS[$nextStatus] }}
-                                    </button>
-                                    <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-navy/40 backdrop-blur-sm">
-                                        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-                                            <h3 class="font-display text-lg font-semibold text-navy">Confirm: {{ App\Models\Application::STATUS_LABELS[$nextStatus] }}</h3>
-                                            <p class="mt-1 text-sm text-muted">A reason is required.</p>
-                                            <textarea name="reason" rows="3" required
-                                                      class="mt-3 block w-full rounded-xl border-line text-sm focus:border-blue focus:ring-blue"
-                                                      placeholder="Enter reason…"></textarea>
-                                            <div class="mt-4 flex gap-2">
-                                                <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Confirm</button>
-                                                <button type="button" @click="open=false" class="rounded-lg border border-line px-4 py-2 text-sm text-muted hover:bg-canvas">Cancel</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @else
-                                    <button type="submit"
-                                            class="rounded-lg border border-blue/20 bg-blue-sky px-3 py-1.5 text-xs font-medium text-blue hover:bg-blue/10 transition">
-                                        {{ App\Models\Application::STATUS_LABELS[$nextStatus] }}
-                                    </button>
-                                @endif
-                            </form>
-                            @endforeach
-                        </div>
+                    <div class="mt-1 flex items-center gap-2 text-xs text-slate-500 font-medium">
+                        <a href="{{ route('candidates.show', $application->candidate) }}" class="font-semibold text-blue hover:underline">
+                            {{ $application->candidate->first_name }} {{ $application->candidate->last_name }}
+                        </a>
+                        <span>&bull;</span>
+                        <span>{{ $application->university?->name ?? 'Partner University' }}</span>
+                        <span>&bull;</span>
+                        <span>Created {{ $application->created_at->format('d M Y') }}</span>
                     </div>
-                    @endif
-                    @endcan
                 </div>
             </div>
 
-            {{-- Tabs: Timeline / Notes / Tasks --}}
-            <div x-data="{ tab: 'timeline' }" class="overflow-hidden rounded-2xl border border-line bg-white/80 backdrop-blur-sm">
-                <div class="flex border-b border-line">
-                    @foreach(['timeline' => 'Timeline', 'notes' => 'Notes ('.count($application->notes).')', 'tasks' => 'Tasks ('.count($application->tasks).')'] as $key => $label)
-                        <button @click="tab='{{ $key }}'"
-                                :class="tab === '{{ $key }}' ? 'border-b-2 border-blue text-blue' : 'text-muted hover:text-ink'"
-                                class="px-5 py-3 text-sm font-medium transition-colors">
-                            {{ $label }}
-                        </button>
-                    @endforeach
+            <div class="flex items-center gap-2.5">
+                <x-secondary-button :href="route('candidates.show', $application->candidate)">
+                    <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+                    <span>View Student Profile</span>
+                </x-secondary-button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        {{-- Main Left Column --}}
+        <div class="space-y-6 lg:col-span-2">
+            {{-- Stage Advancement Pipeline --}}
+            <section class="apple-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="apple-subheading text-base font-bold text-slate-900">Application Stage & Progression</h3>
+                    @if($application->submitted_at)
+                        <span class="apple-caption text-[10px] text-slate-400">Submitted {{ $application->submitted_at->format('d M Y') }}</span>
+                    @endif
                 </div>
 
-                {{-- Timeline --}}
-                <div x-show="tab === 'timeline'" class="p-5">
+                @can('transition', $application)
+                @if(!$application->isTerminal() && count($allowed) > 0)
+                    <div>
+                        <p class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Available Stage Actions</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($allowed as $nextStatus)
+                            <div x-data="{ open: false }">
+                                @if(in_array($nextStatus, ['rejected','withdrawn','visa_refused']))
+                                    <button type="button" @click="open = true"
+                                            class="apple-press inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors">
+                                        <span>Move to {{ App\Models\Application::STATUS_LABELS[$nextStatus] }}</span>
+                                    </button>
+
+                                    {{-- Apple-Style Rejection Sheet Modal --}}
+                                    <div x-show="open" x-cloak
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0"
+                                         x-transition:enter-end="opacity-100"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100"
+                                         x-transition:leave-end="opacity-0"
+                                         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+                                        <div @click.outside="open = false"
+                                             x-transition:enter="transition ease-out duration-200"
+                                             x-transition:enter-start="opacity-0 scale-95"
+                                             x-transition:enter-end="opacity-100 scale-100"
+                                             class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+                                            <h3 class="apple-heading text-lg font-bold text-slate-900">Confirm Status: {{ App\Models\Application::STATUS_LABELS[$nextStatus] }}</h3>
+                                            <p class="mt-1 text-xs text-slate-500 font-medium">Please record a specific reason or note for this pipeline update.</p>
+                                            
+                                            <form method="POST" action="{{ route('applications.transition', $application) }}" class="mt-4 space-y-3">
+                                                @csrf
+                                                <input type="hidden" name="to_status" value="{{ $nextStatus }}">
+                                                <textarea name="reason" rows="3" required
+                                                          class="block w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium text-slate-800 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20"
+                                                          placeholder="State reason clearly (e.g. visa refused due to insufficient documentation)..."></textarea>
+                                                <div class="flex items-center justify-end gap-2 pt-2">
+                                                    <button type="button" @click="open = false" class="apple-press rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                                                    <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-rose-600 to-rose-700 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-rose-500 hover:to-rose-600">Confirm & Record</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @else
+                                    <form method="POST" action="{{ route('applications.transition', $application) }}">
+                                        @csrf
+                                        <input type="hidden" name="to_status" value="{{ $nextStatus }}">
+                                        <button type="submit"
+                                                class="apple-press inline-flex items-center gap-1.5 rounded-xl border border-blue/20 bg-blue-sky px-3.5 py-2 text-xs font-semibold text-blue hover:bg-blue/15 transition-colors">
+                                            <svg class="h-3.5 w-3.5 text-blue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                                            <span>Advance to {{ App\Models\Application::STATUS_LABELS[$nextStatus] }}</span>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div class="rounded-xl bg-slate-50/80 p-3.5 text-xs font-medium text-slate-600">
+                        This application is in terminal or resting state: <strong>{{ $application->status_label }}</strong>.
+                    </div>
+                @endif
+                @endcan
+            </section>
+
+            {{-- Segmented Tabs: Timeline / Notes / Tasks --}}
+            <div x-data="{ tab: 'timeline' }" class="apple-card overflow-hidden">
+                <div class="flex border-b border-slate-100 bg-slate-50/60 p-1.5 gap-1.5">
+                    <button @click="tab = 'timeline'"
+                            :class="tab === 'timeline' ? 'bg-white shadow-sm text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                            class="apple-press flex-1 rounded-xl py-2 text-xs transition-all">
+                        Timeline & Milestones
+                    </button>
+                    <button @click="tab = 'notes'"
+                            :class="tab === 'notes' ? 'bg-white shadow-sm text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                            class="apple-press flex-1 rounded-xl py-2 text-xs transition-all">
+                        Notes ({{ count($application->notes) }})
+                    </button>
+                    <button @click="tab = 'tasks'"
+                            :class="tab === 'tasks' ? 'bg-white shadow-sm text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
+                            class="apple-press flex-1 rounded-xl py-2 text-xs transition-all">
+                        Tasks & Checklist ({{ count($application->tasks) }})
+                    </button>
+                </div>
+
+                {{-- Tab 1: Timeline --}}
+                <div x-show="tab === 'timeline'" class="p-6">
                     @if($application->statusHistory->isEmpty())
-                        <p class="py-8 text-center text-sm text-muted">No history yet.</p>
+                        <p class="py-8 text-center text-xs font-medium text-slate-400">No milestone history logged yet.</p>
                     @else
-                        <ol class="relative border-l border-line pl-6 space-y-5">
+                        <ol class="relative border-l border-slate-200 pl-6 space-y-6">
                             @foreach($application->statusHistory->sortByDesc('created_at') as $entry)
                             <li class="relative">
-                                <div class="absolute -left-6 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-blue shadow-sm"></div>
+                                <div class="absolute -left-7 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-blue shadow-sm ring-1 ring-blue/20"></div>
                                 <div class="flex items-start justify-between gap-4">
                                     <div>
-                                        <p class="text-sm font-medium text-ink">
+                                        <div class="flex items-center gap-2 flex-wrap">
                                             @if($entry->from_status)
-                                                <span class="text-muted">{{ App\Models\Application::STATUS_LABELS[$entry->from_status] ?? $entry->from_status }}</span>
-                                                <svg class="inline h-3 w-3 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                                                <span class="text-xs text-slate-400 font-medium">{{ App\Models\Application::STATUS_LABELS[$entry->from_status] ?? $entry->from_status }}</span>
+                                                <svg class="h-3 w-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                                             @endif
-                                            <span class="{{ App\Models\Application::STATUS_COLORS[$entry->to_status] ?? '' }} rounded-full px-2 py-0.5 text-xs font-medium">{{ App\Models\Application::STATUS_LABELS[$entry->to_status] ?? $entry->to_status }}</span>
-                                        </p>
+                                            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ App\Models\Application::STATUS_COLORS[$entry->to_status] ?? 'bg-slate-100 text-slate-800' }}">
+                                                {{ App\Models\Application::STATUS_LABELS[$entry->to_status] ?? $entry->to_status }}
+                                            </span>
+                                        </div>
                                         @if($entry->reason)
-                                            <p class="mt-1 rounded-lg bg-canvas p-2 text-xs text-ink">{{ $entry->reason }}</p>
+                                            <p class="mt-2 rounded-xl bg-slate-50 p-3 text-xs font-medium text-slate-700 border border-slate-100">{{ $entry->reason }}</p>
                                         @endif
-                                        <p class="mt-1 text-xs text-muted">By {{ $entry->changedBy?->name ?? 'System' }}</p>
+                                        <p class="mt-1 text-[11px] text-slate-400 font-medium">Recorded by {{ $entry->changedBy?->name ?? 'System' }}</p>
                                     </div>
-                                    <span class="shrink-0 text-xs text-muted">{{ $entry->created_at->format('d M Y H:i') }}</span>
+                                    <span class="shrink-0 text-[11px] text-slate-400 font-mono">{{ $entry->created_at->format('d M Y H:i') }}</span>
                                 </div>
                             </li>
                             @endforeach
@@ -115,153 +173,146 @@
                     @endif
                 </div>
 
-                {{-- Notes --}}
-                <div x-show="tab === 'notes'" class="p-5 space-y-4">
+                {{-- Tab 2: Notes --}}
+                <div x-show="tab === 'notes'" class="p-6 space-y-4">
                     @can('update', $application)
-                    <form method="POST" action="{{ route('applications.notes.store', $application) }}" class="space-y-3">
+                    <form method="POST" action="{{ route('applications.notes.store', $application) }}" class="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
                         @csrf
                         <textarea name="body" rows="3" required
-                                  class="block w-full rounded-xl border-line text-sm focus:border-blue focus:ring-blue"
-                                  placeholder="Add a note…"></textarea>
-                        <div class="flex items-center gap-3">
-                            <label class="flex items-center gap-2 text-xs text-muted">
-                                <input type="checkbox" name="internal" value="1" checked class="rounded border-line text-blue focus:ring-blue">
-                                Internal only (not visible to student)
+                                  class="block w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-medium text-slate-800 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20"
+                                  placeholder="Type an internal case note or update…"></textarea>
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                                <input type="checkbox" name="internal" value="1" checked class="rounded border-slate-300 text-blue focus:ring-blue/30 h-3.5 w-3.5">
+                                <span>Internal only (not visible to candidate)</span>
                             </label>
-                            <button type="submit" class="rounded-lg bg-blue px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-bright transition ml-auto">Add Note</button>
+                            <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Save Note</button>
                         </div>
                     </form>
                     @endcan
 
-                    @forelse($application->notes->sortByDesc('created_at') as $note)
-                        <div class="rounded-xl border border-line p-4 {{ $note->internal ? 'bg-amber-50/50' : 'bg-white' }}">
-                            <div class="flex items-center justify-between gap-3 mb-2">
-                                <div class="flex items-center gap-2">
-                                    <div class="grid h-7 w-7 place-items-center rounded-full bg-navy text-xs font-bold text-white">
-                                        {{ mb_substr($note->author?->name ?? '?', 0, 1) }}
+                    <div class="space-y-3">
+                        @forelse($application->notes->sortByDesc('created_at') as $note)
+                            <div class="rounded-xl border border-slate-200/80 p-4 {{ $note->internal ? 'bg-amber-50/40 border-amber-200/60' : 'bg-white' }}">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <div class="grid h-6 w-6 place-items-center rounded-lg bg-navy text-[10px] font-bold text-white">
+                                            {{ mb_substr($note->author?->name ?? '?', 0, 1) }}
+                                        </div>
+                                        <span class="text-xs font-semibold text-slate-800">{{ $note->author?->name ?? 'System' }}</span>
+                                        @if($note->internal)
+                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Internal</span>
+                                        @endif
                                     </div>
-                                    <span class="text-sm font-medium text-ink">{{ $note->author?->name ?? 'System' }}</span>
-                                    @if($note->internal)
-                                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Internal</span>
-                                    @endif
+                                    <span class="text-[11px] text-slate-400 font-mono">{{ $note->created_at->diffForHumans() }}</span>
                                 </div>
-                                <span class="text-xs text-muted">{{ $note->created_at->diffForHumans() }}</span>
+                                <p class="text-xs font-medium text-slate-700 leading-relaxed">{{ $note->body }}</p>
                             </div>
-                            <p class="text-sm text-ink leading-relaxed">{{ $note->body }}</p>
-                        </div>
-                    @empty
-                        <p class="py-8 text-center text-sm text-muted">No notes yet.</p>
-                    @endforelse
+                        @empty
+                            <p class="py-8 text-center text-xs font-medium text-slate-400">No notes written for this application yet.</p>
+                        @endforelse
+                    </div>
                 </div>
 
-                {{-- Tasks --}}
-                <div x-show="tab === 'tasks'" class="p-5 space-y-4">
+                {{-- Tab 3: Tasks --}}
+                <div x-show="tab === 'tasks'" class="p-6 space-y-4">
                     @can('update', $application)
-                    <form method="POST" action="{{ route('applications.tasks.store', $application) }}" class="grid gap-3 rounded-xl bg-canvas/50 p-4 sm:grid-cols-3">
+                    <form method="POST" action="{{ route('applications.tasks.store', $application) }}" class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-3">
                         @csrf
-                        <div class="sm:col-span-2">
-                            <x-text-input name="title" placeholder="Task title…" required class="w-full" />
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            <div class="sm:col-span-2">
+                                <input type="text" name="title" placeholder="Action item / task title..." required
+                                       class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
+                            </div>
+                            <div>
+                                <select name="priority" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
+                                    <option value="low">Low Priority</option>
+                                    <option value="medium" selected>Medium Priority</option>
+                                    <option value="high">High Priority</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="flex gap-2">
-                            <select name="priority" class="flex-1 rounded-xl border-line text-sm focus:border-blue focus:ring-blue">
-                                <option value="low">Low</option>
-                                <option value="medium" selected>Medium</option>
-                                <option value="high">High</option>
-                            </select>
-                            <button type="submit" class="rounded-xl bg-blue px-4 text-sm font-semibold text-white hover:bg-blue-bright transition">Add</button>
-                        </div>
-                        <div>
-                            <input type="date" name="due_at" class="w-full rounded-xl border-line text-sm focus:border-blue focus:ring-blue">
+                        <div class="flex items-center justify-between gap-3">
+                            <input type="date" name="due_at" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 shadow-sm">
+                            <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Add Task</button>
                         </div>
                     </form>
                     @endcan
 
-                    @forelse($application->tasks->sortBy('completed_at') as $task)
-                        <div class="flex items-start gap-3 rounded-xl border border-line p-4 {{ $task->completed_at ? 'opacity-60' : '' }} {{ $task->isOverdue() ? 'border-red-200 bg-red-50/30' : 'bg-white' }}">
-                            @if(!$task->completed_at)
-                            <form method="POST" action="{{ route('tasks.complete', $task) }}" class="mt-0.5">
-                                @csrf
-                                <button type="submit" class="h-5 w-5 rounded border-2 border-line hover:border-blue transition" title="Complete task"></button>
-                            </form>
-                            @else
-                                <svg class="mt-0.5 h-5 w-5 shrink-0 text-success" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
-                            @endif
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm font-medium text-ink {{ $task->completed_at ? 'line-through' : '' }}">{{ $task->title }}</p>
-                                <div class="mt-1 flex items-center gap-2 text-xs text-muted">
-                                    <span @class([
-                                        'rounded-full px-2 py-0.5 font-medium',
-                                        'bg-red-100 text-red-700' => $task->priority === 'high',
-                                        'bg-yellow-100 text-yellow-700' => $task->priority === 'medium',
-                                        'bg-gray-100 text-gray-600' => $task->priority === 'low',
-                                    ])>{{ ucfirst($task->priority) }}</span>
-                                    @if($task->due_at)
-                                        <span class="{{ $task->isOverdue() ? 'text-red-600 font-medium' : '' }}">
-                                            Due {{ $task->due_at->format('d M Y') }}
-                                        </span>
-                                    @endif
+                    <div class="space-y-2.5">
+                        @forelse($application->tasks->sortBy('completed_at') as $task)
+                            <div class="flex items-center gap-3 rounded-xl border border-slate-200/80 p-3.5 {{ $task->completed_at ? 'bg-slate-50/50 opacity-60' : 'bg-white' }} {{ $task->isOverdue() && !$task->completed_at ? 'border-rose-300 bg-rose-50/30' : '' }}">
+                                @if(!$task->completed_at)
+                                <form method="POST" action="{{ route('tasks.complete', $task) }}" class="shrink-0">
+                                    @csrf
+                                    <button type="submit" class="apple-press h-5 w-5 rounded-lg border-2 border-slate-300 hover:border-emerald-500 hover:bg-emerald-50 transition-colors" title="Mark complete"></button>
+                                </form>
+                                @else
+                                    <div class="grid h-5 w-5 place-items-center rounded-lg bg-emerald-500 text-white shrink-0">
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                    </div>
+                                @endif
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-semibold text-slate-800 {{ $task->completed_at ? 'line-through text-slate-400' : '' }}">{{ $task->title }}</p>
+                                    <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                                        <span class="font-semibold {{ $task->priority === 'high' ? 'text-rose-600' : ($task->priority === 'medium' ? 'text-amber-600' : 'text-slate-500') }}">{{ ucfirst($task->priority) }} Priority</span>
+                                        @if($task->due_at)
+                                            <span>&bull;</span>
+                                            <span class="{{ $task->isOverdue() && !$task->completed_at ? 'text-rose-600 font-bold' : '' }}">Due {{ $task->due_at->format('d M Y') }}</span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    @empty
-                        <p class="py-8 text-center text-sm text-muted">No tasks. Add one above.</p>
-                    @endforelse
+                        @empty
+                            <p class="py-8 text-center text-xs font-medium text-slate-400">No tasks created yet.</p>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>
 
-        {{-- Right sidebar --}}
-        <div class="space-y-5">
-            {{-- Details card --}}
-            <div class="rounded-2xl border border-line bg-white/80 p-5 shadow-sm backdrop-blur-sm">
-                <h3 class="mb-4 font-display text-sm font-semibold uppercase tracking-wider text-muted">Details</h3>
-                <dl class="space-y-3 text-sm">
+        {{-- Sidebar 1-column Details --}}
+        <div class="space-y-6">
+            <section class="apple-card p-6">
+                <h3 class="apple-subheading text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Application Details</h3>
+                <dl class="space-y-3 text-xs">
                     <div>
-                        <dt class="text-xs text-muted">Application ID</dt>
-                        <dd class="font-mono font-medium text-ink">{{ $application->uid }}</dd>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Application Reference</dt>
+                        <dd class="mt-0.5 font-mono font-bold text-slate-900">{{ $application->uid }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-muted">Student</dt>
-                        <dd><a href="{{ route('candidates.show', $application->candidate) }}" class="font-medium text-blue hover:underline">{{ $application->candidate->first_name }} {{ $application->candidate->last_name }}</a></dd>
-                    </div>
-                    @if($application->university)
-                    <div>
-                        <dt class="text-xs text-muted">University</dt>
-                        <dd class="text-ink">{{ $application->university->name }}</dd>
-                    </div>
-                    @endif
-                    @if($application->intake_month || $application->intake_year)
-                    <div>
-                        <dt class="text-xs text-muted">Intake</dt>
-                        <dd class="text-ink">{{ $application->intake_month }} {{ $application->intake_year }}</dd>
-                    </div>
-                    @endif
-                    <div>
-                        <dt class="text-xs text-muted">Consultant</dt>
-                        <dd class="text-ink">{{ $application->consultant?->name ?? '—' }}</dd>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target University</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->university?->name ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-muted">Created</dt>
-                        <dd class="text-ink">{{ $application->created_at->format('d M Y') }}</dd>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Intake Period</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->intake_month ?: '' }} {{ $application->intake_year ?: 'Flexible' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Consultant</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->consultant?->name ?? 'Unassigned' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Creation Date</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->created_at->format('d M Y H:i') }}</dd>
                     </div>
                 </dl>
-            </div>
+            </section>
 
-            {{-- Student link --}}
-            <div class="rounded-2xl border border-line bg-blue-sky/40 p-4">
-                <p class="text-xs font-semibold text-blue uppercase tracking-wider mb-2">Student Profile</p>
-                <a href="{{ route('candidates.show', $application->candidate) }}"
-                   class="flex items-center gap-3 group">
-                    <div class="grid h-10 w-10 place-items-center rounded-full bg-blue text-sm font-bold text-white">
+            {{-- Candidate Card --}}
+            <section class="apple-card p-5 bg-gradient-to-br from-blue/5 via-white/80 to-blue/10 border-blue/20">
+                <p class="apple-caption text-[10px] font-bold text-blue uppercase tracking-wider mb-2.5">Candidate</p>
+                <a href="{{ route('candidates.show', $application->candidate) }}" class="group flex items-center gap-3">
+                    <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue text-xs font-bold text-white shadow-sm">
                         {{ mb_substr($application->candidate->first_name, 0, 1) }}{{ mb_substr($application->candidate->last_name, 0, 1) }}
                     </div>
-                    <div>
-                        <p class="font-medium text-navy group-hover:text-blue transition">{{ $application->candidate->first_name }} {{ $application->candidate->last_name }}</p>
-                        <p class="text-xs text-muted">{{ $application->candidate->uid }}</p>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-xs font-bold text-slate-900 group-hover:text-blue transition-colors">{{ $application->candidate->first_name }} {{ $application->candidate->last_name }}</p>
+                        <p class="font-mono text-[11px] text-slate-500">{{ $application->candidate->uid }}</p>
                     </div>
-                    <svg class="ml-auto h-4 w-4 text-muted group-hover:text-blue transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                    <svg class="h-4 w-4 text-slate-400 group-hover:text-blue transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
                 </a>
-            </div>
+            </section>
         </div>
     </div>
 </x-layouts.crm>

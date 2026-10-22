@@ -2,67 +2,136 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+}
+
 body {
-  background-color: #FFFFFF;
-  color: #172338;
+  background-color: #F8FAFC;
+  color: #0F172A;
+  font-family: var(--apple-font);
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
 }
 
-a, button, [role="button"] {
-  -webkit-tap-highlight-color: rgba(18, 100, 216, 0.08);
+/* Apple Design §1 & §4: Immediate tactile response (Kill latency) */
+button, [role="button"], a {
+  -webkit-tap-highlight-color: transparent;
 }
 
-html { scroll-behavior: smooth; }
+.apple-press {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, opacity 150ms ease;
+  will-change: transform;
+}
+.apple-press:active {
+  transform: scale(0.975);
+}
 
+/* Apple Design §12: Materials & Depth */
+.apple-glass-toolbar {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+}
+
+.apple-glass-sidebar {
+  background: rgba(11, 31, 58, 0.94);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.apple-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.04);
+  border-radius: 1rem;
+  transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.apple-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 36px rgba(15, 23, 42, 0.07);
+  border-color: rgba(203, 213, 225, 0.9);
+}
+
+/* Apple Design §15: Typography Tracking */
+.apple-heading {
+  font-family: "Plus Jakarta Sans", var(--apple-font);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.apple-subheading {
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.apple-caption {
+  letter-spacing: 0.025em;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #64748B;
+}
+
+/* Smooth custom scrollbars in Apple style */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+
+/* Form inputs styling */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="date"],
+select,
+textarea {
+  border-radius: 0.75rem;
+  border-color: #E2E8F0;
+  background-color: rgba(255, 255, 255, 0.95);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  font-size: 0.875rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #1264D8 !important;
+  box-shadow: 0 0 0 3px rgba(18, 100, 216, 0.15) !important;
+  background-color: #FFFFFF !important;
+  outline: none !important;
+}
+
+/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  html { scroll-behavior: auto; }
-}
-
-/* Scroll-triggered reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s cubic-bezier(.16,1,.3,1), transform 0.7s cubic-bezier(.16,1,.3,1);
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Stagger children */
-.stagger > :nth-child(1) { transition-delay: 0s; }
-.stagger > :nth-child(2) { transition-delay: 0.06s; }
-.stagger > :nth-child(3) { transition-delay: 0.12s; }
-.stagger > :nth-child(4) { transition-delay: 0.18s; }
-.stagger > :nth-child(5) { transition-delay: 0.24s; }
-.stagger > :nth-child(6) { transition-delay: 0.30s; }
-
-/* Liquid glass for CRM */
-.liquid-glass {
-  background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid rgba(255,255,255,0.15);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.2);
-}
-
-/* Card image zoom */
-.card-zoom img {
-  transition: transform 0.5s cubic-bezier(.16,1,.3,1);
-}
-.card-zoom:hover img {
-  transform: scale(1.05);
-}
-
-/* Mobile-friendly form elements */
-select, input, textarea {
-  font-size: 16px;
 }
