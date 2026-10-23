@@ -44,7 +44,7 @@
                 </select>
             @else
                 <div class="flex items-center gap-2">
-                    <button type="submit" class="apple-press w-full rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Filter</button>
+                    <button type="submit" class="apple-press w-full rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#B8860B]">Filter</button>
                     @if(request()->hasAny(['search', 'status', 'source', 'consultant']))
                         <a href="{{ route('leads.index') }}" class="apple-press rounded-xl px-2.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-800">Clear</a>
                     @endif

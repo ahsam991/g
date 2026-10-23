@@ -186,7 +186,7 @@
                                 <input type="checkbox" name="internal" value="1" checked class="rounded border-slate-300 text-blue focus:ring-blue/30 h-3.5 w-3.5">
                                 <span>Internal only (not visible to candidate)</span>
                             </label>
-                            <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Save Note</button>
+                            <button type="submit" class="apple-press rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#B8860B]">Save Note</button>
                         </div>
                     </form>
                     @endcan
@@ -234,7 +234,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <input type="date" name="due_at" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 shadow-sm">
-                            <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Add Task</button>
+                            <button type="submit" class="apple-press rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#B8860B]">Add Task</button>
                         </div>
                     </form>
                     @endcan

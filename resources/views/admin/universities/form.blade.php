@@ -11,7 +11,7 @@
         <div>
             <label class="block text-sm font-medium text-ink">University Name <span class="text-red-500">*</span></label>
             <input type="text" name="name" value="{{ old('name', $university->name) }}" required
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -19,7 +19,7 @@
             <div>
                 <label class="block text-sm font-medium text-ink">Destination <span class="text-red-500">*</span></label>
                 <select name="destination_id" required
-                        class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                        class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
                     <option value="">Select destination</option>
                     @foreach($destinations as $dest)
                         <option value="{{ $dest->id }}" {{ old('destination_id', $university->destination_id) == $dest->id ? 'selected' : '' }}>{{ $dest->name }}</option>
@@ -30,7 +30,7 @@
             <div>
                 <label class="block text-sm font-medium text-ink">City</label>
                 <input type="text" name="city" value="{{ old('city', $university->city) }}"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
         </div>
 
@@ -38,25 +38,25 @@
             <div>
                 <label class="block text-sm font-medium text-ink">Website</label>
                 <input type="url" name="website" value="{{ old('website', $university->website) }}" placeholder="https://..."
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
             <div>
                 <label class="block text-sm font-medium text-ink">Ranking</label>
                 <input type="text" name="ranking" value="{{ old('ranking', $university->ranking) }}" placeholder="e.g. Top 50 UK"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Short Description</label>
             <input type="text" name="short_description" value="{{ old('short_description', $university->short_description) }}"
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Full Description</label>
             <textarea name="description" rows="4"
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">{{ old('description', $university->description) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('description', $university->description) }}</textarea>
         </div>
 
         <div>

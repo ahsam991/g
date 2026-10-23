@@ -132,7 +132,7 @@
                             <option value="email">Email</option>
                         </select>
                         <input type="text" name="description" required placeholder="Log communication or note..." class="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
-                        <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Post</button>
+                        <button type="submit" class="apple-press rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#B8860B]">Post</button>
                     </form>
                 @endcan
 
@@ -174,7 +174,7 @@
                             <option value="{{ $c->id }}" @selected($lead->assigned_to === $c->id)>{{ $c->name }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="apple-press mt-3 w-full rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Update Assignment</button>
+                    <button type="submit" class="apple-press mt-3 w-full rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#B8860B]">Update Assignment</button>
                 </form>
             @endif
 

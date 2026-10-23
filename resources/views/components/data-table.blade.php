@@ -17,7 +17,7 @@
                 </div>
             @endif
 
-            <button type="submit" class="apple-press inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm border border-navy hover:from-[#0E2A4F] hover:to-[#0B1F3A] focus:outline-none focus:ring-2 focus:ring-blue/30 transition-all">
+            <button type="submit" class="apple-press inline-flex items-center gap-1.5 rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm border border-[#8B6508] hover:bg-[#B8860B] focus:outline-none focus:ring-2 focus:ring-blue/30 transition-all">
                 <span>Filter</span>
             </button>
 

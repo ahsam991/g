@@ -6,6 +6,7 @@ use App\Models\Candidate;
 use App\Models\CandidateDocument;
 use App\Models\DocumentAccessLog;
 use App\Models\DocumentRequest;
+use App\Models\DocumentType;
 use App\Models\DocumentVersion;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,14 +22,18 @@ class DocumentService
         ?string $expiryDate = null,
     ): CandidateDocument {
         $uuid = Str::uuid()->toString();
-        $extension = $file->getClientOriginalExtension();
-        $storagePath = "candidates/{$candidate->id}/{$uuid}.{$extension}";
-
-        Storage::disk('private')->put($storagePath, file_get_contents($file->getRealPath()));
-
+        $type = DocumentType::findOrFail($documentTypeId);
         $existing = CandidateDocument::where('candidate_id', $candidate->id)
             ->where('document_type_id', $documentTypeId)
             ->first();
+        $version = $existing ? $existing->version + 1 : 1;
+
+        // {STUDENT_ID}_{field}_v{version}_{YYYYMMDD-HHMMSS}.{ext}. The client's own filename is never used on disk.
+        $extension = $this->safeExtension($file);
+        $fileName = sprintf('%s_%s_v%d_%s.%s', $candidate->uid, $type->fieldName(), $version, now()->format('Ymd-His'), $extension);
+        $storagePath = "candidates/{$candidate->uid}/{$type->fieldName()}/{$fileName}";
+
+        Storage::disk('private')->putFileAs(dirname($storagePath), $file, basename($storagePath));
 
         if ($existing) {
             DocumentVersion::create([
@@ -42,7 +47,8 @@ class DocumentService
 
             $existing->update([
                 'uuid' => $uuid,
-                'file_name' => $file->getClientOriginalName(),
+                'file_name' => $fileName,
+                'original_name' => $this->originalName($file),
                 'file_path' => $storagePath,
                 'file_size' => $file->getSize(),
                 'mime_type' => $file->getMimeType(),
@@ -51,7 +57,7 @@ class DocumentService
                 'expiry_date' => $expiryDate,
                 'verified_by' => null,
                 'verified_at' => null,
-                'version' => $existing->version + 1,
+                'version' => $version,
             ]);
 
             $this->fulfillRequest($candidate->id, $documentTypeId);
@@ -63,7 +69,8 @@ class DocumentService
             'uuid' => $uuid,
             'candidate_id' => $candidate->id,
             'document_type_id' => $documentTypeId,
-            'file_name' => $file->getClientOriginalName(),
+            'file_name' => $fileName,
+            'original_name' => $this->originalName($file),
             'file_path' => $storagePath,
             'file_size' => $file->getSize(),
             'mime_type' => $file->getMimeType(),
@@ -117,6 +124,18 @@ class DocumentService
             'ip' => $ip,
             'user_agent' => Str::limit($userAgent, 255),
         ]);
+    }
+
+    private function safeExtension(UploadedFile $file): string
+    {
+        $extension = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $file->getClientOriginalExtension()));
+
+        return $extension === 'jpeg' ? 'jpg' : ($extension ?: 'bin');
+    }
+
+    private function originalName(UploadedFile $file): string
+    {
+        return Str::limit(basename($file->getClientOriginalName()), 250, '');
     }
 
     private function fulfillRequest(int $candidateId, int $documentTypeId): void

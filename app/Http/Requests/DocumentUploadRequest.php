@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\CandidateDocument;
+use App\Models\DocumentType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class DocumentUploadRequest extends FormRequest
@@ -34,7 +35,18 @@ class DocumentUploadRequest extends FormRequest
                 return;
             }
 
+            $type = DocumentType::find($this->input('document_type_id'));
+            $candidate = $this->route('candidate');
+
+            if ($type && $candidate && ! $type->appliesTo($candidate->student_type)) {
+                $validator->errors()->add('document_type_id', 'This document is not required for this type of student.');
+            }
+
             foreach ($this->file('files') as $i => $file) {
+                if ($type) {
+                    $this->checkAgainstField($validator, $type, $file, $i);
+                }
+
                 $name = $file->getClientOriginalName();
 
                 // Block double extensions like passport.pdf.php
@@ -66,5 +78,20 @@ class DocumentUploadRequest extends FormRequest
                 }
             }
         });
+    }
+
+    /** Per-field rules: allowed file types and maximum size, set by the admin for each document type. */
+    private function checkAgainstField($validator, DocumentType $type, $file, int $index): void
+    {
+        $allowed = $type->allowedMimesArray();
+        $extension = strtolower($file->getClientOriginalExtension());
+
+        if ($allowed !== [] && ! in_array($extension, $allowed, true)) {
+            $validator->errors()->add("files.{$index}", 'This document accepts only: '.implode(', ', $allowed).'.');
+        }
+
+        if ($type->max_size_kb && $file->getSize() > $type->max_size_kb * 1024) {
+            $validator->errors()->add("files.{$index}", "This document must be {$type->max_size_kb} KB or smaller.");
+        }
     }
 }

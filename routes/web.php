@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BranchController;
+use App\Http\Controllers\Admin\CatalogueController;
+use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController;
+use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
@@ -17,6 +20,7 @@ use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\CandidateBulkController;
 use App\Http\Controllers\CandidateController;
+use App\Http\Controllers\CandidateExtrasController;
 use App\Http\Controllers\CandidateImportController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EnquiryController;
@@ -68,6 +72,13 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
     Route::post('candidates/{candidate}/archive', [CandidateController::class, 'archive'])->name('candidates.archive');
     Route::post('candidates/{candidate}/restore', [CandidateController::class, 'restore'])->name('candidates.restore');
 
+    // Extra fields and attachments added by staff
+    Route::post('candidates/{candidate}/fields', [CandidateExtrasController::class, 'storeField'])->name('candidates.fields.store');
+    Route::delete('candidates/{candidate}/fields/{field}', [CandidateExtrasController::class, 'destroyField'])->name('candidates.fields.destroy');
+    Route::post('candidates/{candidate}/attachments', [CandidateExtrasController::class, 'storeAttachment'])->name('candidates.attachments.store');
+    Route::get('candidates/{candidate}/attachments/{attachment}', [CandidateExtrasController::class, 'downloadAttachment'])->name('candidates.attachments.download');
+    Route::delete('candidates/{candidate}/attachments/{attachment}', [CandidateExtrasController::class, 'destroyAttachment'])->name('candidates.attachments.destroy');
+
     // Portal credential assignment (admin only, but within the auth group)
     Route::post('candidates/{candidate}/portal-access', [CandidateController::class, 'grantPortalAccess'])->name('candidates.portal-access');
     Route::post('candidates/{candidate}/portal-password', [CandidateController::class, 'resetPortalPassword'])->name('candidates.portal-password');
@@ -118,8 +129,20 @@ Route::middleware(['auth', 'verified', 'noindex', 'permission:catalogue.manage']
     ->prefix('admin')->name('admin.')->group(function () {
         Route::resource('destinations', DestinationController::class)->except(['show']);
         Route::resource('universities', UniversityController::class)->except(['show']);
+        Route::resource('courses', CourseController::class)->except(['index', 'show']);
         Route::resource('services', ServiceController::class)->except(['show']);
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
+    });
+
+Route::middleware(['auth', 'verified', 'noindex', 'role:admin,consultant', 'permission:catalogue.view'])
+    ->prefix('admin')->name('admin.')->group(function () {
+        Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
+        Route::get('catalogue/deadlines', [CatalogueController::class, 'deadlines'])->name('catalogue.deadlines');
+    });
+
+Route::middleware(['auth', 'verified', 'noindex', 'permission:settings.manage'])
+    ->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('document-types', DocumentTypeController::class)->except(['show', 'destroy']);
     });
 
 Route::middleware(['auth', 'verified', 'noindex', 'permission:audit.view'])

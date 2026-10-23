@@ -4,12 +4,12 @@
 
 :root {
   color-scheme: light;
-  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+  --apple-font: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 body {
-  background-color: #F8FAFC;
-  color: #0F172A;
+  background-color: #FAFAF8;
+  color: #1A1A1A;
   font-family: var(--apple-font);
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
@@ -41,10 +41,8 @@ button, [role="button"], a {
 }
 
 .apple-glass-sidebar {
-  background: rgba(11, 31, 58, 0.94);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
+  border-right: 1px solid #E8E4DF;
 }
 
 .apple-card {
@@ -135,3 +133,11 @@ textarea:focus {
     scroll-behavior: auto !important;
   }
 }
+
+/* Serif system: display headings use Playfair Display. */
+h1, h2, h3, .apple-heading {
+  font-family: "Playfair Display", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+[x-cloak] { display: none !important; }

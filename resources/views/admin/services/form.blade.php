@@ -10,27 +10,27 @@
         <div>
             <label class="block text-sm font-medium text-ink">Service Title <span class="text-red-500">*</span></label>
             <input type="text" name="title" value="{{ old('title', $service->title) }}" required
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             @error('title') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Icon SVG Path</label>
             <textarea name="icon_svg" rows="2" placeholder="Paste Heroicons SVG path d=&quot;...&quot; value"
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 font-mono text-xs shadow-sm focus:border-navy focus:ring-navy">{{ old('icon_svg', $service->icon_svg) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 font-mono text-xs shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('icon_svg', $service->icon_svg) }}</textarea>
             <p class="mt-1 text-xs text-muted">Get paths from <a href="https://heroicons.com" target="_blank" class="text-navy underline">heroicons.com</a></p>
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Short Description</label>
             <textarea name="short_description" rows="2"
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">{{ old('short_description', $service->short_description) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('short_description', $service->short_description) }}</textarea>
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Full Description</label>
             <textarea name="description" rows="4"
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">{{ old('description', $service->description) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('description', $service->description) }}</textarea>
         </div>
 
         <div class="flex items-center gap-6">

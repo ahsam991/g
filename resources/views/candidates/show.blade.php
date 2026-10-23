@@ -88,6 +88,24 @@
                         <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->nationality ?: '—' }}</dd>
                     </div>
                     <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Student type</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ \App\Models\Candidate::STUDENT_TYPES[$candidate->student_type] ?? 'Not set' }}</dd>
+                    </div>
+                    @if($candidate->student_type === 'home')
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">UK postcode</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->uk_postcode ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Settlement status</dt>
+                        <dd class="mt-1 font-semibold text-slate-800">{{ $candidate->settlement_status ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Share code</dt>
+                        <dd class="mt-1 font-mono font-semibold text-slate-800">{{ $candidate->share_code ?: '—' }}</dd>
+                    </div>
+                    @endif
+                    <div>
                         <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Passport Number</dt>
                         <dd class="mt-1 font-mono font-semibold text-slate-800">{{ $candidate->passport_number ?: '—' }}</dd>
                     </div>
@@ -323,5 +341,95 @@
                 </section>
             @endif
         </aside>
+    @can('viewExtras', $candidate)
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        {{-- Additional information --}}
+        <section class="apple-card p-6" aria-labelledby="extra-fields-heading">
+            <h3 id="extra-fields-heading" class="apple-subheading mb-4 text-base font-bold text-slate-900">Additional Information</h3>
+
+            @can('manageExtras', $candidate)
+            <form method="POST" action="{{ route('candidates.fields.store', $candidate) }}" class="mb-5 grid gap-3 sm:grid-cols-2">
+                @csrf
+                <div>
+                    <x-input-label for="field_label" value="Field name *" class="text-xs font-semibold text-slate-700" />
+                    <x-text-input id="field_label" name="label" type="text" class="mt-1.5 block w-full text-xs" required maxlength="120" />
+                    <x-input-error :messages="$errors->get('label')" class="mt-1" />
+                </div>
+                <div>
+                    <x-input-label for="field_value" value="Value" class="text-xs font-semibold text-slate-700" />
+                    <x-text-input id="field_value" name="value" type="text" class="mt-1.5 block w-full text-xs" maxlength="2000" />
+                    <x-input-error :messages="$errors->get('value')" class="mt-1" />
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="apple-press min-h-[44px] rounded-xl bg-blue px-4 py-2 text-xs font-semibold text-white">Add field</button>
+                </div>
+            </form>
+            @endcan
+
+            @forelse($candidate->customFields as $field)
+                <div class="flex items-start justify-between gap-3 border-t border-slate-100 py-3">
+                    <div class="min-w-0">
+                        <p class="break-words text-xs font-semibold text-slate-800">{{ $field->label }}</p>
+                        <p class="whitespace-pre-line break-words text-xs text-slate-600">{{ $field->value ?: '—' }}</p>
+                        <p class="mt-1 text-[11px] text-slate-400">Added by {{ $field->creator?->name ?? 'Unknown' }} on {{ $field->created_at->format('d M Y') }}</p>
+                    </div>
+                    @can('manageExtras', $candidate)
+                    <form method="POST" action="{{ route('candidates.fields.destroy', [$candidate, $field]) }}" x-data x-on:submit.prevent="confirm('Remove this field?') && $el.submit()">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="min-h-[44px] px-2 text-xs font-semibold text-red-700 hover:underline">Remove</button>
+                    </form>
+                    @endcan
+                </div>
+            @empty
+                <p class="text-xs text-slate-500">No additional information yet.</p>
+            @endforelse
+        </section>
+
+        {{-- Attachments: any file type except the blocked list --}}
+        <section class="apple-card p-6" aria-labelledby="attachments-heading">
+            <h3 id="attachments-heading" class="apple-subheading mb-4 text-base font-bold text-slate-900">Attachments</h3>
+
+            @can('manageExtras', $candidate)
+            <form method="POST" action="{{ route('candidates.attachments.store', $candidate) }}" enctype="multipart/form-data" class="mb-5 grid gap-3">
+                @csrf
+                <div>
+                    <x-input-label for="attachment_file" value="File * (up to 20 MB)" class="text-xs font-semibold text-slate-700" />
+                    <input id="attachment_file" name="file" type="file" required
+                           class="mt-1.5 block w-full text-xs text-slate-700 file:mr-3 file:min-h-[44px] file:rounded-xl file:border-0 file:bg-blue/10 file:px-4 file:font-semibold file:text-blue">
+                    <x-input-error :messages="$errors->get('file')" class="mt-1" />
+                </div>
+                <div>
+                    <x-input-label for="attachment_label" value="Label (optional)" class="text-xs font-semibold text-slate-700" />
+                    <x-text-input id="attachment_label" name="label" type="text" class="mt-1.5 block w-full text-xs" maxlength="120" placeholder="e.g. Offer letter" />
+                    <x-input-error :messages="$errors->get('label')" class="mt-1" />
+                </div>
+                <div>
+                    <button type="submit" class="apple-press min-h-[44px] rounded-xl bg-blue px-4 py-2 text-xs font-semibold text-white">Upload file</button>
+                </div>
+            </form>
+            @endcan
+
+            @forelse($candidate->attachments as $attachment)
+                <div class="flex flex-col gap-2 border-t border-slate-100 py-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                        <a href="{{ route('candidates.attachments.download', [$candidate, $attachment]) }}" class="break-words text-xs font-semibold text-blue hover:underline">{{ $attachment->label ?: $attachment->original_name }}</a>
+                        @if($attachment->label)<p class="break-words text-[11px] text-slate-500">{{ $attachment->original_name }}</p>@endif
+                        <p class="text-[11px] text-slate-400">{{ number_format($attachment->size_bytes / 1024, 0) }} KB · {{ $attachment->uploader?->name ?? 'Unknown' }} · {{ $attachment->created_at->format('d M Y') }}</p>
+                    </div>
+                    @can('manageExtras', $candidate)
+                    <form method="POST" action="{{ route('candidates.attachments.destroy', [$candidate, $attachment]) }}" x-data x-on:submit.prevent="confirm('Delete this file? This cannot be undone.') && $el.submit()">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="min-h-[44px] px-2 text-xs font-semibold text-red-700 hover:underline">Delete</button>
+                    </form>
+                    @endcan
+                </div>
+            @empty
+                <p class="text-xs text-slate-500">No files attached yet.</p>
+            @endforelse
+        </section>
+    </div>
+    @endcan
     </div>
 </x-layouts.crm>

@@ -32,9 +32,11 @@ class Candidate extends Model
         'documents' => 35,
     ];
 
+    public const STUDENT_TYPES = ['home' => 'Home student', 'international' => 'International student'];
+
     protected $fillable = [
         'uid', 'first_name', 'last_name', 'email', 'phone', 'alt_phone',
-        'date_of_birth', 'gender', 'nationality', 'country_of_residence',
+        'date_of_birth', 'gender', 'nationality', 'student_type', 'uk_postcode', 'settlement_status', 'share_code', 'country_of_residence',
         'passport_number', 'passport_expiry', 'marital_status',
         'preferred_destination', 'preferred_level', 'preferred_subject',
         'preferred_intake', 'budget_per_year', 'budget_currency',
@@ -52,6 +54,21 @@ class Candidate extends Model
     }
 
     // Visibility --------------------------------------------------------
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(CandidateDocument::class);
+    }
+
+    public function customFields(): HasMany
+    {
+        return $this->hasMany(CandidateCustomField::class)->orderBy('id');
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(CandidateAttachment::class)->latest('id');
+    }
 
     public function consultantColumn(): string
     {

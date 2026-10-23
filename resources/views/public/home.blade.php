@@ -347,30 +347,3 @@
     </a>
 
 </x-layouts.public>
-
-@push('scripts')
-<script>
-document.addEventListener('alpine:init', () => {
-    Alpine.data('counterStrip', () => ({
-        students: 0, universities: 0, destinations: 0, rate: 0,
-        start() {
-            this.animateTo('students', 1000, 1200);
-            this.animateTo('universities', 50, 1000);
-            this.animateTo('destinations', 15, 800);
-            this.animateTo('rate', 95, 1400);
-        },
-        animateTo(prop, target, duration) {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this[prop] = target; return; }
-            const start = performance.now();
-            const step = (now) => {
-                const p = Math.min((now - start) / duration, 1);
-                const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-                this[prop] = Math.round(eased * target);
-                if (p < 1) requestAnimationFrame(step);
-            };
-            requestAnimationFrame(step);
-        }
-    }));
-});
-</script>
-@endpush

@@ -12,13 +12,14 @@ class DocumentType extends Model
 
     protected $fillable = [
         'name', 'slug', 'description', 'is_required', 'max_size_kb',
-        'allowed_mimes', 'sort_order', 'active',
+        'allowed_mimes', 'applies_to', 'has_expiry', 'sort_order', 'active',
     ];
 
     protected function casts(): array
     {
         return [
             'is_required' => 'boolean',
+            'has_expiry' => 'boolean',
             'active' => 'boolean',
             'max_size_kb' => 'integer',
             'sort_order' => 'integer',
@@ -30,9 +31,35 @@ class DocumentType extends Model
         return $this->hasMany(CandidateDocument::class);
     }
 
+    /** Lower-case extensions this field accepts. Empty means the global list applies. */
     public function allowedMimesArray(): array
     {
-        return array_map('trim', explode(',', $this->allowed_mimes));
+        return array_values(array_filter(array_map(
+            fn (string $ext) => strtolower(trim($ext)),
+            explode(',', (string) $this->allowed_mimes),
+        )));
+    }
+
+    /** The name used in file names, e.g. "passport" or "academic_transcript". */
+    public function fieldName(): string
+    {
+        return str_replace('-', '_', $this->slug);
+    }
+
+    /** Whether this field is asked of a student of the given type (home, international, or null if not yet known). */
+    public function appliesTo(?string $studentType): bool
+    {
+        return $this->applies_to === 'both' || $studentType === null || $this->applies_to === $studentType;
+    }
+
+    protected static function booted(): void
+    {
+        // The field name is part of every stored file name, so it cannot change once a file exists.
+        static::updating(function (self $type) {
+            if ($type->isDirty('slug') && $type->documents()->exists()) {
+                throw new \DomainException('The field name cannot be changed after files have been uploaded for it.');
+            }
+        });
     }
 
     public function scopeActive($query)

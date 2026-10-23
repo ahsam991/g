@@ -24,3 +24,8 @@ Thumbs.db
 
 /storage/app/private
 /.env
+
+# Generated locally, never committed
+/graphify-out
+/.kilo
+/database/hostinger_upload_final.sql

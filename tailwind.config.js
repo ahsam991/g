@@ -12,22 +12,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { DEFAULT: '#0B1F3A', 700: '#0E2A4F', 900: '#061325' },
-        blue: { DEFAULT: '#1264D8', bright: '#2878F0', sky: '#EAF3FF' },
-        gold: '#F4B544',
-        ink: '#172338',
-        canvas: '#F6F9FE',
-        muted: '#64748B',
-        line: '#E3EAF4',
-        success: '#10B981',
-        warning: '#F59E0B',
-        danger: '#EF4444',
+        navy: { DEFAULT: '#1A1A1A', 700: '#2B2B2B', 900: '#0F0F0F' },
+        teal: { DEFAULT: '#17605E', deep: '#0F4C4A' },
+        blue: { DEFAULT: '#8B6508', bright: '#B8860B', sky: '#FBF6EA' },
+        gold: '#B8860B',
+        ink: '#1A1A1A',
+        canvas: '#FAFAF8',
+        muted: '#6B6B6B',
+        line: '#E8E4DF',
+        success: '#2E6B4F',
+        warning: '#7A5A0C',
+        danger: '#9B2C2C',
+        // Secondary text: Tailwind's slate-400 is 2.6:1 on white, below WCAG AA. #737373 is 4.7:1.
+        slate: { 400: '#737373' },
         // Keep orange for CRM
         orange: { DEFAULT: '#FF8C00', 600: '#E67E00' },
       },
       fontFamily: {
-        sans: ['Inter', ...defaultTheme.fontFamily.sans],
-        display: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+        sans: ['"Source Sans 3"', ...defaultTheme.fontFamily.sans],
+        mono: ['"IBM Plex Mono"', ...defaultTheme.fontFamily.mono],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       borderRadius: { DEFAULT: '12px', xl: '12px', '2xl': '16px' },
       boxShadow: {

@@ -86,7 +86,7 @@
             </div>
             <div class="mt-4 flex items-center justify-end gap-2">
                 <button type="button" @click="open = false" class="apple-press rounded-xl px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800">Cancel</button>
-                <button type="submit" class="apple-press rounded-xl bg-gradient-to-b from-[#0B1F3A] to-[#061325] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#0E2A4F] hover:to-[#0B1F3A]">Send Request</button>
+                <button type="submit" class="apple-press rounded-xl bg-[#8B6508] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#B8860B]">Send Request</button>
             </div>
         </form>
     </div>

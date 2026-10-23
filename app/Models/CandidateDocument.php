@@ -14,7 +14,7 @@ class CandidateDocument extends Model
     use Auditable, HasFactory;
 
     protected $fillable = [
-        'uuid', 'candidate_id', 'document_type_id', 'file_name', 'file_path',
+        'uuid', 'candidate_id', 'document_type_id', 'file_name', 'original_name', 'file_path',
         'file_size', 'mime_type', 'status', 'rejection_reason', 'expiry_date',
         'verified_by', 'verified_at', 'created_by', 'version',
     ];

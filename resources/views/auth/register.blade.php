@@ -47,7 +47,7 @@
 
         <p class="text-center text-sm text-muted">
             Already have an account?
-            <a href="{{ route('login') }}" class="font-medium text-orange hover:text-orange/80">Sign in</a>
+            <a href="{{ route('login') }}" class="font-semibold text-ink underline decoration-gold underline-offset-4 hover:text-blue">Sign in</a>
         </p>
     </form>
 </x-guest-layout>

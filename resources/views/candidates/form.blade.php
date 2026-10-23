@@ -41,11 +41,25 @@
         @if(session('duplicates')) <input type="hidden" name="confirm_duplicate" value="1"> @endif
 
         {{-- Personal Details --}}
-        <div class="apple-card p-6">
+        <div class="apple-card p-6" x-data="{ studentType: @js(old('student_type', $candidate->student_type)) }">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-3 mb-5">
                 <span class="grid h-6 w-6 place-items-center rounded-lg bg-blue/10 text-xs font-bold text-blue">1</span>
                 <h3 class="apple-subheading text-base font-bold text-slate-900">Personal & Identity Information</h3>
             </div>
+
+            <fieldset class="mb-6">
+                <legend class="text-xs font-semibold text-slate-700">Student type</legend>
+                <div class="mt-2 flex flex-wrap gap-3">
+                    @foreach(App\Models\Candidate::STUDENT_TYPES as $value => $label)
+                        <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 has-[:checked]:border-blue has-[:checked]:bg-blue/5">
+                            <input type="radio" name="student_type" value="{{ $value }}" x-model="studentType" class="text-blue focus:ring-blue/30">
+                            {{ $label }}
+                        </label>
+                    @endforeach
+                </div>
+                <p class="mt-2 text-xs text-slate-500">Home students live in the UK with a British, EU settled or pre-settled passport, or ILR.</p>
+                <x-input-error :messages="$errors->get('student_type')" class="mt-1" />
+            </fieldset>
 
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach([
@@ -60,7 +74,7 @@
                     'passport_number' => ['Passport number', 'text', false],
                     'passport_expiry' => ['Passport expiry', 'date', false],
                 ] as $field => [$label, $type, $required])
-                    <div>
+                    <div @if(in_array($field, ['country_of_residence', 'passport_number', 'passport_expiry'])) x-show="studentType !== 'home'" x-cloak @endif>
                         <x-input-label :for="$field" :value="$label . ($required ? ' *' : '')" class="text-xs font-semibold text-slate-700" />
                         <x-text-input :id="$field" :name="$field" :type="$type" class="mt-1.5 block w-full text-xs font-medium"
                                       :value="old($field, $type === 'date' ? $candidate->{$field}?->format('Y-m-d') : $candidate->{$field})"
@@ -77,6 +91,28 @@
                             <option value="{{ $value }}" @selected(old('gender', $candidate->gender) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
+                </div>
+            </div>
+
+            {{-- Home students: UK residence details --}}
+            <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" x-show="studentType === 'home'" x-cloak>
+                <div>
+                    <x-input-label for="uk_postcode" value="UK postcode" class="text-xs font-semibold text-slate-700" />
+                    <x-text-input id="uk_postcode" name="uk_postcode" type="text" class="mt-1.5 block w-full text-xs font-medium"
+                                  :value="old('uk_postcode', $candidate->uk_postcode)" />
+                    <x-input-error :messages="$errors->get('uk_postcode')" class="mt-1" />
+                </div>
+                <div>
+                    <x-input-label for="settlement_status" value="Settlement status" class="text-xs font-semibold text-slate-700" />
+                    <x-text-input id="settlement_status" name="settlement_status" type="text" class="mt-1.5 block w-full text-xs font-medium"
+                                  :value="old('settlement_status', $candidate->settlement_status)" placeholder="British, settled, pre-settled or ILR" />
+                    <x-input-error :messages="$errors->get('settlement_status')" class="mt-1" />
+                </div>
+                <div>
+                    <x-input-label for="share_code" value="Share code" class="text-xs font-semibold text-slate-700" />
+                    <x-text-input id="share_code" name="share_code" type="text" class="mt-1.5 block w-full text-xs font-medium"
+                                  :value="old('share_code', $candidate->share_code)" />
+                    <x-input-error :messages="$errors->get('share_code')" class="mt-1" />
                 </div>
             </div>
         </div>

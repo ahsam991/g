@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -19,24 +19,24 @@
 
     {{-- Sidebar: Apple Executive Translucent Deep Navy --}}
     <aside
-        class="fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col -translate-x-full apple-glass-sidebar text-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:static lg:translate-x-0"
+        class="fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col -translate-x-full apple-glass-sidebar text-ink transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:static lg:translate-x-0"
         :class="sidebar && 'translate-x-0'"
     >
         {{-- Logo area with specular light highlight --}}
-        <div class="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
+        <div class="relative flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
             <a href="{{ route('dashboard') }}" class="group flex items-center gap-3 apple-press">
-                <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-white/20 to-white/5 border border-white/20 shadow-inner">
-                    <img src="{{ asset('images/logo-sm.png') }}" alt="GCE" class="h-6 w-auto brightness-0 invert" width="24" height="24">
+                <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-white/20 to-white/5 border border-line shadow-inner">
+                    <img src="{{ asset('images/logo-sm.png') }}" alt="GCE" class="h-6 w-auto" width="24" height="24">
                 </div>
                 <div class="leading-tight">
-                    <span class="font-display text-sm font-bold tracking-tight text-white group-hover:text-gold transition-colors">Global <span class="text-[#F4B544]">Consultancy</span></span>
+                    <span class="font-display text-sm font-bold tracking-tight text-ink group-hover:text-gold transition-colors">Global <span class="text-[#8B6508]">Consultancy</span></span>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
-                        <span class="text-[10px] tracking-wider text-white/50 uppercase font-semibold">CRM Workspace</span>
+                        <span class="text-[10px] tracking-wider text-muted uppercase font-semibold">CRM Workspace</span>
                     </div>
                 </div>
             </a>
-            <button @click="sidebar = false" class="rounded-lg p-1.5 text-white/60 hover:bg-white/10 hover:text-white lg:hidden">
+            <button @click="sidebar = false" class="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink lg:hidden" aria-label="Close navigation">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -45,7 +45,7 @@
         <nav class="flex-1 overflow-y-auto px-3.5 py-4 space-y-6" aria-label="CRM navigation">
             {{-- Section 1: Core Pipeline --}}
             <div>
-                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-white/35">Pipeline</p>
+                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-muted">Pipeline</p>
                 <div class="space-y-1">
                     <x-crm.nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         <x-slot name="icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></x-slot>
@@ -82,10 +82,27 @@
                 </div>
             </div>
 
+            {{-- Course catalogue: browsable by every role that can view the catalogue --}}
+            @can('catalogue.view')
+            <div>
+                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-muted">Course Catalogue</p>
+                <div class="space-y-1">
+                    <x-crm.nav-link :href="route('admin.catalogue.index')" :active="request()->routeIs('admin.catalogue.index') || request()->routeIs('admin.courses.*')">
+                        <x-slot name="icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg></x-slot>
+                        Courses
+                    </x-crm.nav-link>
+                    <x-crm.nav-link :href="route('admin.catalogue.deadlines')" :active="request()->routeIs('admin.catalogue.deadlines')">
+                        <x-slot name="icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></x-slot>
+                        Deadlines (60 days)
+                    </x-crm.nav-link>
+                </div>
+            </div>
+            @endcan
+
             {{-- Section 2: Catalogue & Web Management --}}
             @can('catalogue.manage')
             <div>
-                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-white/35">Website & Catalogue</p>
+                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-muted">Website & Catalogue</p>
                 <div class="space-y-1">
                     <x-crm.nav-link :href="route('admin.universities.index')" :active="request()->routeIs('admin.universities.*')">
                         <x-slot name="icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z"/></svg></x-slot>
@@ -114,7 +131,7 @@
             {{-- Section 3: Governance & Administration --}}
             @canany(['users.manage', 'settings.manage', 'audit.view'])
             <div>
-                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-white/35">Administration</p>
+                <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-muted">Administration</p>
                 <div class="space-y-1">
                     @can('users.manage')
                     <x-crm.nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
@@ -132,6 +149,10 @@
                     @endcan
 
                     @can('settings.manage')
+                    <x-crm.nav-link :href="route('admin.document-types.index')" :active="request()->routeIs('admin.document-types.*')">
+                        <x-slot name="icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg></x-slot>
+                        Document Fields
+                    </x-crm.nav-link>
                     <x-crm.nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
                         <x-slot name="icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></x-slot>
                         Settings
@@ -150,19 +171,19 @@
         </nav>
 
         {{-- User profile footer: Apple ID Card --}}
-        <div class="border-t border-white/10 p-3.5 bg-black/10">
-            <div class="flex items-center gap-3 rounded-xl bg-white/[0.04] p-2.5 border border-white/5">
-                <div class="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr from-blue to-blue-bright text-xs font-bold text-white shadow-sm ring-1 ring-white/20">
+        <div class="border-t border-line p-3.5 bg-black/10">
+            <div class="flex items-center gap-3 rounded-xl bg-white/[0.04] p-2.5 border border-line">
+                <div class="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-tr from-blue to-blue-bright text-xs font-bold text-ink shadow-sm ring-1 ring-line">
                     {{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}
                     <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0B1F3A] bg-emerald-400"></span>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-xs font-semibold text-white">{{ auth()->user()->name }}</p>
-                    <p class="truncate text-[10px] text-white/50">{{ auth()->user()->role?->name ?? 'User' }}</p>
+                    <p class="truncate text-xs font-semibold text-ink">{{ auth()->user()->name }}</p>
+                    <p class="truncate text-[10px] text-muted">{{ auth()->user()->role?->name ?? 'User' }}</p>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" title="Sign out" class="apple-press rounded-lg p-1.5 text-white/40 hover:bg-white/10 hover:text-white transition-colors">
+                    <button type="submit" title="Sign out" class="apple-press rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg>
                     </button>
                 </form>
@@ -209,7 +230,7 @@
                 <div x-data="{ menu: false }" class="relative">
                     <button @click="menu = !menu"
                             class="apple-press flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white/80 p-1.5 pr-3 shadow-sm backdrop-blur-sm hover:bg-white hover:border-slate-300 transition-all">
-                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-tr from-navy to-slate-800 text-xs font-bold text-white shadow-inner">
+                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-tr from-navy to-slate-800 text-xs font-bold text-ink shadow-inner">
                             {{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}
                         </span>
                         <span class="hidden text-xs font-semibold text-slate-800 sm:block">{{ Str::before(auth()->user()->name, ' ') }}</span>
@@ -259,7 +280,7 @@
                 <div x-data="{ show: true }" x-show="show" x-transition
                      class="mb-6 flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/80 px-4 py-3.5 text-xs font-medium text-emerald-800 shadow-sm backdrop-blur-sm">
                     <div class="flex items-center gap-2.5">
-                        <div class="grid h-5 w-5 place-items-center rounded-full bg-emerald-600 text-white shrink-0">
+                        <div class="grid h-5 w-5 place-items-center rounded-full bg-emerald-600 text-ink shrink-0">
                             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
                         </div>
                         <span>{{ session('status') }}</span>
@@ -274,7 +295,7 @@
                 <div x-data="{ show: true }" x-show="show" x-transition
                      class="mb-6 flex items-center justify-between rounded-2xl border border-rose-200/80 bg-rose-50/80 px-4 py-3.5 text-xs font-medium text-rose-800 shadow-sm backdrop-blur-sm">
                     <div class="flex items-center gap-2.5">
-                        <div class="grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-white shrink-0">
+                        <div class="grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-ink shrink-0">
                             <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                         </div>
                         <span>{{ session('error') }}</span>

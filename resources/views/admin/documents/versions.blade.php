@@ -7,7 +7,7 @@
 
     <div class="mx-auto max-w-2xl space-y-3">
         {{-- Current version --}}
-        <div class="rounded-2xl border-2 border-navy bg-navy/5 p-5">
+        <div class="rounded-2xl border-2 border-[#8B6508] bg-navy/5 p-5">
             <div class="flex items-center justify-between">
                 <div>
                     <span class="rounded-full bg-navy px-2 py-0.5 text-xs font-medium text-white">Current — v{{ $document->version }}</span>

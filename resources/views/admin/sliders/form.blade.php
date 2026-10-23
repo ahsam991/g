@@ -11,21 +11,21 @@
         <div>
             <label class="block text-sm font-medium text-ink">Title <span class="text-red-500">*</span></label>
             <input type="text" name="title" value="{{ old('title', $slider->title) }}" required
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">
             @error('title') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Subtitle</label>
             <textarea name="subtitle" rows="2"
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">{{ old('subtitle', $slider->subtitle) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('subtitle', $slider->subtitle) }}</textarea>
             @error('subtitle') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Badge Text</label>
             <input type="text" name="badge_text" value="{{ old('badge_text', $slider->badge_text) }}" placeholder="e.g. Admission Open for January 2026"
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">
             @error('badge_text') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -33,12 +33,12 @@
             <div>
                 <label class="block text-sm font-medium text-ink">CTA Button Text</label>
                 <input type="text" name="cta_text" value="{{ old('cta_text', $slider->cta_text) }}" placeholder="Book Free Counselling"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
             <div>
                 <label class="block text-sm font-medium text-ink">CTA Button Link</label>
                 <input type="text" name="cta_link" value="{{ old('cta_link', $slider->cta_link) }}" placeholder="/contact"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
         </div>
 
@@ -46,12 +46,12 @@
             <div>
                 <label class="block text-sm font-medium text-ink">Second Button Text</label>
                 <input type="text" name="cta2_text" value="{{ old('cta2_text', $slider->cta2_text) }}" placeholder="Check Eligibility"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
             <div>
                 <label class="block text-sm font-medium text-ink">Second Button Link</label>
                 <input type="text" name="cta2_link" value="{{ old('cta2_link', $slider->cta2_link) }}" placeholder="/courses"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm text-ink shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
         </div>
 

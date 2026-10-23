@@ -12,26 +12,26 @@
             <div>
                 <label class="block text-sm font-medium text-ink">Student Name <span class="text-red-500">*</span></label>
                 <input type="text" name="name" value="{{ old('name', $testimonial->name) }}" required
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
                 @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label class="block text-sm font-medium text-ink">Country Flag</label>
                 <input type="text" name="country_flag" value="{{ old('country_flag', $testimonial->country_flag) }}" placeholder="🇬🇧"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Visa Type</label>
             <input type="text" name="visa_type" value="{{ old('visa_type', $testimonial->visa_type) }}" placeholder="UK Student Visa"
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Quote <span class="text-red-500">*</span></label>
             <textarea name="quote" rows="3" required
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">{{ old('quote', $testimonial->quote) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('quote', $testimonial->quote) }}</textarea>
             @error('quote') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -46,7 +46,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-ink">Rating</label>
-                <select name="rating" class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                <select name="rating" class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
                     @for($i = 5; $i >= 1; $i--)
                         <option value="{{ $i }}" {{ old('rating', $testimonial->rating ?? 5) == $i ? 'selected' : '' }}>{{ $i }} Star{{ $i > 1 ? 's' : '' }}</option>
                     @endfor

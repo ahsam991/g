@@ -19,6 +19,7 @@ class ProductionSeeder extends Seeder
             LeadSourceSeeder::class,
             SliderSeeder::class,
             CmsSeeder::class,
+            CatalogueSeeder::class,
             DocumentTypeSeeder::class,
         ]);
 

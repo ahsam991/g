@@ -20,11 +20,18 @@
         </x-slot:actions>
     </x-page-header>
 
-    <form method="POST" action="{{ route('candidates.bulk') }}" x-data="{ selected: [] }">
-        @csrf
+    {{-- The bulk form sits after the table: forms cannot nest, and the table has its own filter form. --}}
+    <div x-data="{ selected: [] }">
 
         <x-data-table :rows="$candidates" placeholder="Search reference, student name, email, phone or passport...">
             <x-slot:filters>
+                <select name="student_type" class="rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-xs font-medium text-slate-700 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
+                    <option value="">All Student Types</option>
+                    @foreach(App\Models\Candidate::STUDENT_TYPES as $value => $label)
+                        <option value="{{ $value }}" @selected(request('student_type') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+
                 <select name="status" class="rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-xs font-medium text-slate-700 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
                     <option value="">All Statuses</option>
                     @foreach(['new', 'in_progress', 'applied', 'enrolled', 'lost'] as $status)
@@ -64,7 +71,7 @@
                 @forelse($candidates as $candidate)
                     <tr class="group hover:bg-slate-50/70 transition-colors">
                         <td class="px-4 py-3.5">
-                            <input type="checkbox" name="ids[]" value="{{ $candidate->id }}" x-model="selected"
+                            <input type="checkbox" name="ids[]" value="{{ $candidate->id }}" form="candidates-bulk" x-model="selected"
                                    class="rounded border-slate-300 text-blue focus:ring-blue/30 h-3.5 w-3.5 cursor-pointer" />
                         </td>
                         <td class="px-4 py-3.5">
@@ -129,7 +136,7 @@
         </x-data-table>
 
         {{-- Apple-Style Floating Bulk Action Dock --}}
-        <div x-show="selected.length" x-cloak
+        <form id="candidates-bulk" method="POST" action="{{ route('candidates.bulk') }}" x-show="selected.length" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 translate-y-4 scale-95"
              x-transition:enter-end="opacity-100 translate-y-0 scale-100"
@@ -137,6 +144,7 @@
              x-transition:leave-start="opacity-100 translate-y-0 scale-100"
              x-transition:leave-end="opacity-0 translate-y-4 scale-95"
              class="fixed bottom-6 inset-x-0 mx-auto w-fit z-40 flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-3 shadow-2xl backdrop-blur-2xl ring-1 ring-black/5">
+            @csrf
             <span class="rounded-full bg-blue/10 px-2.5 py-1 text-xs font-bold text-blue tabular-nums" x-text="selected.length + ' selected'"></span>
 
             @can('assign', App\Models\Candidate::class)
@@ -154,6 +162,6 @@
 
             <button type="submit" name="action" value="archive" class="apple-press rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Archive</button>
             <button type="submit" name="action" value="restore" class="apple-press rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Restore</button>
-        </div>
-    </form>
+        </form>
+    </div>
 </x-layouts.crm>

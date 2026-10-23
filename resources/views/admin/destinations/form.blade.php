@@ -12,26 +12,26 @@
             <div>
                 <label class="block text-sm font-medium text-ink">Name <span class="text-red-500">*</span></label>
                 <input type="text" name="name" value="{{ old('name', $destination->name) }}" required
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
                 @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label class="block text-sm font-medium text-ink">Flag Emoji</label>
                 <input type="text" name="flag" value="{{ old('flag', $destination->flag) }}" placeholder="🇬🇧"
-                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                       class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
             </div>
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Short Description</label>
             <input type="text" name="short_description" value="{{ old('short_description', $destination->short_description) }}"
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
         </div>
 
         <div>
             <label class="block text-sm font-medium text-ink">Full Description</label>
             <textarea name="description" rows="4"
-                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">{{ old('description', $destination->description) }}</textarea>
+                      class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('description', $destination->description) }}</textarea>
         </div>
 
         <div>
@@ -46,7 +46,7 @@
         <div>
             <label class="block text-sm font-medium text-ink">Card Gradient Classes</label>
             <input type="text" name="gradient_classes" value="{{ old('gradient_classes', $destination->gradient_classes) }}" placeholder="from-blue-50 to-red-50"
-                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-navy focus:ring-navy">
+                   class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">
         </div>
 
         <div class="flex items-center gap-6">

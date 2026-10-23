@@ -53,6 +53,17 @@ class CandidatePolicy
             && $this->owns($user, $candidate);
     }
 
+    /** Extra fields and attachments are staff-only, even for the student they belong to. */
+    public function manageExtras(User $user, Candidate $candidate): bool
+    {
+        return ! $user->isStudent() && $this->update($user, $candidate);
+    }
+
+    public function viewExtras(User $user, Candidate $candidate): bool
+    {
+        return ! $user->isStudent() && $this->view($user, $candidate);
+    }
+
     public function import(User $user): bool
     {
         return $user->hasPermission('candidates.import');

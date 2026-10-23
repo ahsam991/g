@@ -36,6 +36,7 @@ class CandidateController extends Controller
             ->with(['consultant:id,name', 'branch:id,name'])
             ->search($request->input('q'))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->when($request->filled('student_type'), fn ($q) => $q->where('student_type', $request->string('student_type')))
             ->when($request->filled('destination'), fn ($q) => $q->where('preferred_destination', $request->string('destination')))
             ->when($request->filled('assigned_to'), fn ($q) => $q->where('assigned_to', $request->integer('assigned_to')))
             ->when($request->boolean('archived'), fn ($q) => $q->archived(), fn ($q) => $q->active())
@@ -105,6 +106,8 @@ class CandidateController extends Controller
             'englishTests',
             'sponsors',
             'counsellingSessions.user:id,name',
+            'customFields.creator:id,name',
+            'attachments.uploader:id,name',
         ]);
 
         return view('candidates.show', [
