@@ -1,35 +1,60 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\CatalogueController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataRequestController;
 use App\Http\Controllers\Admin\DestinationController;
 use App\Http\Controllers\Admin\DocumentTypeController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UniversityController;
+use App\Http\Controllers\Admin\UniversityDetailsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
+use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CandidateBulkController;
+use App\Http\Controllers\CandidateContactController;
 use App\Http\Controllers\CandidateController;
 use App\Http\Controllers\CandidateExtrasController;
 use App\Http\Controllers\CandidateImportController;
+use App\Http\Controllers\CandidateMessageController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\Finance\CommissionController;
+use App\Http\Controllers\Finance\ConsultantPayController;
+use App\Http\Controllers\Finance\EarningsController;
+use App\Http\Controllers\Finance\InvoiceController;
+use App\Http\Controllers\Finance\PayrollController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Portal\PortalAppointmentController;
+use App\Http\Controllers\Portal\PortalDashboardController;
+use App\Http\Controllers\Portal\PortalInvoiceController;
+use App\Http\Controllers\Portal\PortalMessageController;
+use App\Http\Controllers\Portal\PortalPrivacyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\PublicStorageController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 // Public marketing site
+// Public images when the storage symlink is missing (Hostinger without SSH).
+Route::get('storage/{path}', PublicStorageController::class)->where('path', '.*')->name('storage.public');
+
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
 Route::get('/destinations', [PublicController::class, 'destinations'])->name('destinations');
@@ -50,6 +75,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/avatar', [AvatarController::class, 'update'])->name('avatar.update');
+    Route::delete('/profile/avatar', [AvatarController::class, 'destroy'])->name('avatar.destroy');
+    Route::get('/avatars/{user}', [AvatarController::class, 'show'])->name('avatars.show');
 });
 
 Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
@@ -71,6 +99,59 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
     Route::get('candidates/{candidate}', [CandidateController::class, 'show'])->name('candidates.show');
     Route::post('candidates/{candidate}/archive', [CandidateController::class, 'archive'])->name('candidates.archive');
     Route::post('candidates/{candidate}/restore', [CandidateController::class, 'restore'])->name('candidates.restore');
+
+    // Contact log and guardians on a student
+    Route::post('candidates/{candidate}/contact-log', [CandidateContactController::class, 'storeLog'])->name('candidates.contact-log.store');
+    Route::post('candidates/{candidate}/guardians', [CandidateContactController::class, 'storeGuardian'])->name('candidates.guardians.store');
+    Route::delete('candidates/{candidate}/guardians/{guardian}', [CandidateContactController::class, 'destroyGuardian'])->name('candidates.guardians.destroy');
+
+    // Messages on a student's thread
+    Route::post('candidates/{candidate}/messages', [CandidateMessageController::class, 'store'])->name('candidates.messages.store');
+
+    // Appointments and consultant availability
+    Route::get('appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::get('appointments/create', [AppointmentController::class, 'create'])->name('appointments.create');
+    Route::post('appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+    Route::post('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+    Route::post('appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('appointments.complete');
+    Route::get('availability', [AvailabilityController::class, 'index'])->name('availability.index');
+    Route::post('availability', [AvailabilityController::class, 'store'])->name('availability.store');
+    Route::delete('availability/{slot}', [AvailabilityController::class, 'destroy'])->name('availability.destroy');
+
+    // Finance: commissions, invoices, payroll, consultant pay, own earnings
+    Route::get('finance/commissions', [CommissionController::class, 'index'])->name('finance.commissions.index');
+    Route::post('applications/{application}/commission', [CommissionController::class, 'store'])->name('applications.commission.store');
+    Route::post('finance/commissions/{commission}/approve', [CommissionController::class, 'approve'])->name('finance.commissions.approve');
+    Route::get('finance/invoices', [InvoiceController::class, 'index'])->name('finance.invoices.index');
+    Route::get('finance/invoices/create', [InvoiceController::class, 'create'])->name('finance.invoices.create');
+    Route::post('finance/invoices', [InvoiceController::class, 'store'])->name('finance.invoices.store');
+    Route::get('finance/invoices/{invoice}', [InvoiceController::class, 'show'])->name('finance.invoices.show');
+    Route::get('finance/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('finance.invoices.pdf');
+    Route::post('finance/invoices/{invoice}/payments', [InvoiceController::class, 'recordPayment'])->name('finance.invoices.payments.store');
+    Route::post('finance/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('finance.invoices.void');
+    Route::get('finance/payroll', [PayrollController::class, 'index'])->name('finance.payroll.index');
+    Route::post('finance/payroll', [PayrollController::class, 'generate'])->name('finance.payroll.generate');
+    Route::put('finance/payroll/{salaryLog}', [PayrollController::class, 'update'])->name('finance.payroll.update');
+    Route::post('finance/payroll/{salaryLog}/paid', [PayrollController::class, 'markPaid'])->name('finance.payroll.paid');
+    Route::get('finance/payroll/{salaryLog}/payslip', [PayrollController::class, 'payslip'])->name('finance.payroll.payslip');
+    Route::get('finance/consultants', [ConsultantPayController::class, 'index'])->name('finance.consultants.index');
+    Route::put('finance/consultants/{user}', [ConsultantPayController::class, 'update'])->name('finance.consultants.update');
+    Route::get('earnings', EarningsController::class)->name('earnings');
+
+    // Reports, GDPR tools and backups
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/{report}.{format}', [ReportController::class, 'export'])->where(['report' => '[a-z-]+', 'format' => 'csv|xlsx'])->name('reports.export');
+    Route::get('admin/data-requests', [DataRequestController::class, 'index'])->name('admin.data-requests.index');
+    Route::post('admin/data-requests/{dataRequest}/approve', [DataRequestController::class, 'approve'])->name('admin.data-requests.approve');
+    Route::post('admin/data-requests/{dataRequest}/reject', [DataRequestController::class, 'reject'])->name('admin.data-requests.reject');
+    Route::get('candidates/{candidate}/gdpr-export', [DataRequestController::class, 'export'])->name('candidates.gdpr-export');
+    Route::get('admin/backups', [BackupController::class, 'index'])->name('admin.backups.index');
+    Route::post('admin/backups', [BackupController::class, 'store'])->name('admin.backups.store');
+    Route::get('admin/backups/{backup}', [BackupController::class, 'download'])->name('admin.backups.download');
+
+    // Notification bell (staff and students)
+    Route::get('notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
 
     // Extra fields and attachments added by staff
     Route::post('candidates/{candidate}/fields', [CandidateExtrasController::class, 'storeField'])->name('candidates.fields.store');
@@ -130,6 +211,11 @@ Route::middleware(['auth', 'verified', 'noindex', 'permission:catalogue.manage']
         Route::resource('destinations', DestinationController::class)->except(['show']);
         Route::resource('universities', UniversityController::class)->except(['show']);
         Route::resource('courses', CourseController::class)->except(['index', 'show']);
+        Route::resource('scholarships', ScholarshipController::class)->except(['show']);
+        Route::post('universities/{university}/contacts', [UniversityDetailsController::class, 'storeContact'])->name('universities.contacts.store');
+        Route::delete('universities/{university}/contacts/{contact}', [UniversityDetailsController::class, 'destroyContact'])->name('universities.contacts.destroy');
+        Route::post('universities/{university}/campuses', [UniversityDetailsController::class, 'storeCampus'])->name('universities.campuses.store');
+        Route::delete('universities/{university}/campuses/{campus}', [UniversityDetailsController::class, 'destroyCampus'])->name('universities.campuses.destroy');
         Route::resource('services', ServiceController::class)->except(['show']);
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
     });
@@ -163,3 +249,18 @@ Route::get('/two-factor/challenge', [TwoFactorChallengeController::class, 'show'
 Route::post('/two-factor/challenge', [TwoFactorChallengeController::class, 'store'])->name('two-factor.challenge.store');
 
 require __DIR__.'/auth.php';
+
+// Student portal: students see only their own record.
+Route::middleware(['auth', 'verified', 'noindex', 'role:student'])
+    ->prefix('portal')->name('portal.')->group(function () {
+        Route::get('/', PortalDashboardController::class)->name('dashboard');
+        Route::get('messages', [PortalMessageController::class, 'index'])->name('messages');
+        Route::post('messages', [PortalMessageController::class, 'store'])->name('messages.store');
+        Route::get('appointments', [PortalAppointmentController::class, 'index'])->name('appointments');
+        Route::post('appointments', [PortalAppointmentController::class, 'store'])->name('appointments.store');
+        Route::post('appointments/{appointment}/cancel', [PortalAppointmentController::class, 'cancel'])->name('appointments.cancel');
+        Route::get('invoices', PortalInvoiceController::class)->name('invoices');
+        Route::get('privacy', [PortalPrivacyController::class, 'index'])->name('privacy');
+        Route::get('privacy/download', [PortalPrivacyController::class, 'download'])->name('privacy.download');
+        Route::post('privacy/erasure', [PortalPrivacyController::class, 'requestErasure'])->name('privacy.erasure');
+    });

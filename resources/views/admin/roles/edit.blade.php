@@ -6,7 +6,7 @@
         </a>
     </div>
 
-    <x-page-header :title="'Permissions: ' . $role->name" subtitle="Configure granular capability gates and security access controls." />
+    <x-page-header :title="'Permissions: ' . $role->name" subtitle="Choose what this role can see and do." />
 
     <form method="POST" action="{{ route('admin.roles.update', $role) }}" class="space-y-6 max-w-4xl">
         @csrf
@@ -29,7 +29,7 @@
                                    class="mt-0.5 rounded border-slate-300 text-blue focus:ring-blue/30 h-4 w-4" />
                             <div class="min-w-0">
                                 <span class="text-xs font-semibold text-slate-800 block">{{ $label }}</span>
-                                <span class="font-mono text-[10px] text-slate-400 block mt-0.5">{{ $slug }}</span>
+                                <span class="font-mono text-[11px] text-slate-400 block mt-0.5">{{ $slug }}</span>
                             </div>
                         </label>
                     @endforeach

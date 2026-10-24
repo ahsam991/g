@@ -4,12 +4,8 @@
         :class="scrolled ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-line' : 'bg-white'">
     <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Main">
         {{-- Logo --}}
-        <a href="{{ route('home') }}" class="flex items-center gap-2">
-            <img src="{{ asset('images/logo-sm.png') }}" alt="Global Consultancy" class="h-10 w-auto" width="40" height="40">
-            <div class="leading-tight">
-                <span class="font-display text-base font-bold text-navy">Global <span class="text-[#D4941A]">Consultancy</span></span>
-                <span class="block text-[10px] font-medium tracking-wide text-muted">Education</span>
-            </div>
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center">
+            <img src="{{ asset('images/logo.png') }}" alt="Global Consultancy, Leading Education Support" class="h-10 w-auto sm:h-12" width="800" height="186">
         </a>
 
         {{-- Desktop nav --}}
@@ -18,8 +14,8 @@
             <a href="{{ route('about') }}" class="text-sm font-medium transition-colors {{ request()->routeIs('about') ? 'text-blue' : 'text-ink hover:text-blue' }}">About</a>
 
             {{-- Study Abroad dropdown --}}
-            <div class="relative" @mouseenter="studyOpen = true" @mouseleave="studyOpen = false">
-                <button class="flex items-center gap-1 text-sm font-medium transition-colors text-ink hover:text-blue">
+            <div class="relative" @mouseenter="studyOpen = true" @mouseleave="studyOpen = false" @click.outside="studyOpen = false" @keydown.escape="studyOpen = false">
+                <button type="button" @click="studyOpen = !studyOpen" :aria-expanded="studyOpen.toString()" aria-haspopup="true" class="flex min-h-[44px] items-center gap-1 text-sm font-medium transition-colors text-ink hover:text-blue">
                     Study Abroad
                     <svg class="h-3.5 w-3.5 transition-transform" :class="studyOpen && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                 </button>
@@ -40,8 +36,8 @@
             <a href="{{ route('services') }}" class="text-sm font-medium transition-colors {{ request()->routeIs('services') ? 'text-blue' : 'text-ink hover:text-blue' }}">Services</a>
 
             {{-- Resources dropdown --}}
-            <div class="relative" @mouseenter="resOpen = true" @mouseleave="resOpen = false">
-                <button class="flex items-center gap-1 text-sm font-medium transition-colors text-ink hover:text-blue">
+            <div class="relative" @mouseenter="resOpen = true" @mouseleave="resOpen = false" @click.outside="resOpen = false" @keydown.escape="resOpen = false">
+                <button type="button" @click="resOpen = !resOpen" :aria-expanded="resOpen.toString()" aria-haspopup="true" class="flex min-h-[44px] items-center gap-1 text-sm font-medium transition-colors text-ink hover:text-blue">
                     Resources
                     <svg class="h-3.5 w-3.5 transition-transform" :class="resOpen && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                 </button>
@@ -54,8 +50,7 @@
                      x-transition:leave-end="opacity-0"
                      class="absolute left-1/2 top-full z-50 mt-2 w-52 -translate-x-1/2 rounded-xl border border-line bg-white p-2 shadow-card">
                     <a href="{{ route('courses') }}" class="block rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-blue-sky hover:text-blue">Courses</a>
-                    <a href="{{ route('about') }}" class="block rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-blue-sky hover:text-blue">Scholarships</a>
-                    <a href="{{ route('about') }}" class="block rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-blue-sky hover:text-blue">Blogs & News</a>
+                    <a href="{{ route('services') }}" class="block rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-blue-sky hover:text-blue">Scholarships</a>
                 </div>
             </div>
 

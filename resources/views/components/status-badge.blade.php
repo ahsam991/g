@@ -7,7 +7,7 @@
         str_contains($value, 'reject'), str_contains($value, 'refus'),
         str_contains($value, 'expired'), str_contains($value, 'overdue'),
         str_contains($value, 'withdraw'), str_contains($value, 'lost'),
-        str_contains($value, 'clawed') => 'danger',
+        str_contains($value, 'clawed'), str_contains($value, 'cancel') => 'danger',
 
         str_contains($value, 'pending'), str_contains($value, 'await'),
         str_contains($value, 'review'), str_contains($value, 'draft'),
@@ -19,7 +19,8 @@
         str_contains($value, 'active'), str_contains($value, 'qualified') => 'success',
 
         str_contains($value, 'contacted'), str_contains($value, 'in_progress'),
-        str_contains($value, 'applied'), str_contains($value, 'unconditional') => 'info',
+        str_contains($value, 'applied'), str_contains($value, 'unconditional'),
+        str_contains($value, 'booked') => 'info',
 
         default => 'neutral',
     };

@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in UTC and shown in this zone (UK time), per the build plan.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/London'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

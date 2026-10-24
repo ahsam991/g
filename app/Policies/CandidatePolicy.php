@@ -53,6 +53,25 @@ class CandidatePolicy
             && $this->owns($user, $candidate);
     }
 
+    /** Staff with the messaging permission who can see the student, or the student on their own thread. */
+    public function message(User $user, Candidate $candidate): bool
+    {
+        if ($user->isStudent()) {
+            return $user->candidate_id === $candidate->id;
+        }
+
+        return $user->hasPermission('messages.send') && $this->view($user, $candidate);
+    }
+
+    public function bookAppointment(User $user, Candidate $candidate): bool
+    {
+        if ($user->isStudent()) {
+            return $user->candidate_id === $candidate->id;
+        }
+
+        return $user->hasPermission('appointments.manage') && $this->view($user, $candidate);
+    }
+
     /** Extra fields and attachments are staff-only, even for the student they belong to. */
     public function manageExtras(User $user, Candidate $candidate): bool
     {

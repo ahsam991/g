@@ -50,14 +50,15 @@
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                     <h3 class="apple-subheading text-base font-bold text-slate-900">Application Stage & Progression</h3>
                     @if($application->submitted_at)
-                        <span class="apple-caption text-[10px] text-slate-400">Submitted {{ $application->submitted_at->format('d M Y') }}</span>
+                        <span class="apple-caption text-[11px] text-slate-400">Submitted {{ $application->submitted_at->format('d M Y') }}</span>
                     @endif
                 </div>
 
                 @can('transition', $application)
                 @if(!$application->isTerminal() && count($allowed) > 0)
                     <div>
-                        <p class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Available Stage Actions</p>
+                        <p class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Available Stage Actions</p>
+                        <x-input-error :messages="array_merge($errors->get('to_status'), $errors->get('reason'))" class="mb-2.5" />
                         <div class="flex flex-wrap gap-2">
                             @foreach($allowed as $nextStatus)
                             <div x-data="{ open: false }">
@@ -121,6 +122,57 @@
             </section>
 
             {{-- Segmented Tabs: Timeline / Notes / Tasks --}}
+            @can('finance.manage')
+            @if(in_array($application->status, ['enrolled', 'closed'], true) || $application->commissions->isNotEmpty())
+            <section class="apple-card p-6" aria-labelledby="commission-heading">
+                <h3 id="commission-heading" class="apple-subheading mb-3 text-base font-bold text-slate-900">Commission</h3>
+                @foreach($application->commissions as $commission)
+                    <p class="text-sm text-slate-800">{{ $commission->consultant->name }}: <strong>{{ $commission->currency }} {{ number_format($commission->amount, 2) }}</strong>
+                        <span class="text-slate-600">({{ rtrim(rtrim(number_format($commission->rate_percent, 2), '0'), '.') }}% of {{ number_format($commission->university_commission, 2) }})</span>
+                        <x-status-badge :status="$commission->status" /></p>
+                @endforeach
+                @if($application->commissions->isEmpty())
+                    <form method="POST" action="{{ route('applications.commission.store', $application) }}" class="flex flex-wrap items-end gap-3">
+                        @csrf
+                        <label class="text-xs font-semibold text-slate-700">University commission
+                            <input name="university_commission" type="number" step="0.01" min="0.01" required class="mt-1 block w-40 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                        </label>
+                        <label class="text-xs font-semibold text-slate-700">Currency
+                            <select name="currency" class="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                @foreach(['GBP', 'USD', 'EUR', 'BDT'] as $currency)<option>{{ $currency }}</option>@endforeach
+                            </select>
+                        </label>
+                        <button type="submit" class="min-h-[44px] rounded-xl bg-blue px-4 text-xs font-semibold text-white">Record commission</button>
+                        <x-input-error :messages="$errors->get('university_commission')" class="w-full" />
+                    </form>
+                @endif
+            </section>
+            @endif
+            @endcan
+
+            @if($checklist->isNotEmpty())
+            <section class="apple-card p-6" aria-labelledby="checklist-heading">
+                <div class="mb-3 flex items-center justify-between">
+                    <h3 id="checklist-heading" class="apple-subheading text-base font-bold text-slate-900">Required documents</h3>
+                    <span class="text-xs font-semibold text-slate-600">{{ $checklist->where('status', 'verified')->count() }} of {{ $checklist->count() }} verified</span>
+                </div>
+                <ul class="divide-y divide-slate-100">
+                    @foreach($checklist as $item)
+                        <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
+                            <span class="text-slate-800">{{ $item['name'] }}</span>
+                            <span @class([
+                                'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                'bg-emerald-50 text-emerald-800' => $item['status'] === 'verified',
+                                'bg-amber-50 text-amber-800' => $item['status'] === 'pending',
+                                'bg-red-50 text-red-800' => $item['status'] === 'rejected',
+                                'bg-slate-100 text-slate-700' => $item['status'] === 'missing',
+                            ])>{{ ucfirst($item['status']) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+            @endif
+
             <div x-data="{ tab: 'timeline' }" class="apple-card overflow-hidden">
                 <div class="flex border-b border-slate-100 bg-slate-50/60 p-1.5 gap-1.5">
                     <button @click="tab = 'timeline'"
@@ -131,7 +183,7 @@
                     <button @click="tab = 'notes'"
                             :class="tab === 'notes' ? 'bg-white shadow-sm text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
                             class="apple-press flex-1 rounded-xl py-2 text-xs transition-all">
-                        Notes ({{ count($application->notes) }})
+                        Notes ({{ $application->getRelation('notes')->count() }})
                     </button>
                     <button @click="tab = 'tasks'"
                             :class="tab === 'tasks' ? 'bg-white shadow-sm text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'"
@@ -192,16 +244,17 @@
                     @endcan
 
                     <div class="space-y-3">
-                        @forelse($application->notes->sortByDesc('created_at') as $note)
+                        {{-- getRelation: applications also has a plain `notes` text column, which the property would return instead. --}}
+                        @forelse($application->getRelation('notes')->sortByDesc('created_at') as $note)
                             <div class="rounded-xl border border-slate-200/80 p-4 {{ $note->internal ? 'bg-amber-50/40 border-amber-200/60' : 'bg-white' }}">
                                 <div class="flex items-center justify-between gap-3 mb-2">
                                     <div class="flex items-center gap-2">
-                                        <div class="grid h-6 w-6 place-items-center rounded-lg bg-navy text-[10px] font-bold text-white">
+                                        <div class="grid h-6 w-6 place-items-center rounded-lg bg-navy text-[11px] font-bold text-white">
                                             {{ mb_substr($note->author?->name ?? '?', 0, 1) }}
                                         </div>
                                         <span class="text-xs font-semibold text-slate-800">{{ $note->author?->name ?? 'System' }}</span>
                                         @if($note->internal)
-                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Internal</span>
+                                            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">Internal</span>
                                         @endif
                                     </div>
                                     <span class="text-[11px] text-slate-400 font-mono">{{ $note->created_at->diffForHumans() }}</span>
@@ -277,23 +330,23 @@
                 <h3 class="apple-subheading text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Application Details</h3>
                 <dl class="space-y-3 text-xs">
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Application Reference</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Application Reference</dt>
                         <dd class="mt-0.5 font-mono font-bold text-slate-900">{{ $application->uid }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target University</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target University</dt>
                         <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->university?->name ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Intake Period</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Intake Period</dt>
                         <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->intake_month ?: '' }} {{ $application->intake_year ?: 'Flexible' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Consultant</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Assigned Consultant</dt>
                         <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->consultant?->name ?? 'Unassigned' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Creation Date</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Creation Date</dt>
                         <dd class="mt-0.5 font-semibold text-slate-800">{{ $application->created_at->format('d M Y H:i') }}</dd>
                     </div>
                 </dl>
@@ -301,7 +354,7 @@
 
             {{-- Candidate Card --}}
             <section class="apple-card p-5 bg-gradient-to-br from-blue/5 via-white/80 to-blue/10 border-blue/20">
-                <p class="apple-caption text-[10px] font-bold text-blue uppercase tracking-wider mb-2.5">Candidate</p>
+                <p class="apple-caption text-[11px] font-bold text-blue uppercase tracking-wider mb-2.5">Candidate</p>
                 <a href="{{ route('candidates.show', $application->candidate) }}" class="group flex items-center gap-3">
                     <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue text-xs font-bold text-white shadow-sm">
                         {{ mb_substr($application->candidate->first_name, 0, 1) }}{{ mb_substr($application->candidate->last_name, 0, 1) }}

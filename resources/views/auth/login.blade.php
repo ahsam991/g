@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Sign in &middot; {{ settings('company.name', config('app.name')) }}</title>
+    <x-favicon />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +18,9 @@
     <main class="grid w-full max-w-[1080px] grid-cols-1 overflow-hidden rounded-3xl border border-teal/25 bg-white shadow-[0_24px_60px_rgba(15,76,74,0.12)] md:grid-cols-2 md:min-h-[640px]">
 
         <section class="flex flex-col p-6 sm:p-10 md:px-14 md:py-12">
-            <div class="flex items-center gap-3 font-display text-xl font-semibold text-teal-deep">
-                <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true" focusable="false">
-                    <path d="M2 5h22" stroke="#17605E" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M2 12h28" stroke="#B8860B" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M2 19h18" stroke="#17605E" stroke-width="3" stroke-linecap="round"/>
-                </svg>
-                <span>{{ settings('company.name', config('app.name')) }}</span>
-            </div>
+            <a href="{{ url('/') }}" class="inline-flex self-start">
+                <img src="{{ asset('images/logo.png') }}" alt="{{ settings('company.name', config('app.name')) }}" class="h-12 w-auto" width="800" height="186">
+            </a>
 
             <div class="my-auto w-full max-w-sm pt-10">
                 <h1 class="text-4xl font-bold tracking-tight text-[#241A4F]">Welcome back!</h1>
@@ -76,6 +72,11 @@
         </section>
 
         <aside class="relative hidden overflow-hidden bg-gradient-to-br from-teal-deep via-teal to-[#2D8A6E] md:block" aria-hidden="true">
+            @if (file_exists(public_path('images/login-graduate.png')))
+                {{-- Side image: a transparent PNG of a graduate, standing on the teal panel. --}}
+                <img src="{{ asset('images/login-graduate.png') }}" alt="" width="430" height="762"
+                     class="absolute bottom-0 left-1/2 h-[80%] w-auto max-w-none -translate-x-1/2 object-contain drop-shadow-2xl">
+            @else
             <svg class="absolute inset-0 h-full w-full" viewBox="0 0 600 720" preserveAspectRatio="xMidYMid slice" focusable="false">
                 <g fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2">
                     <circle cx="300" cy="330" r="150"/>
@@ -90,7 +91,8 @@
                 <circle cx="300" cy="330" r="92" fill="#FFC233" fill-opacity="0.92"/>
                 <path d="M282 292 L330 330 L282 368 Z" fill="#17605E"/>
             </svg>
-            <span class="absolute bottom-8 left-8 right-8 font-display text-2xl leading-snug text-white">Study abroad, with a counsellor who stays with you.</span>
+            @endif
+            <span class="absolute {{ file_exists(public_path('images/login-graduate.png')) ? 'top-8' : 'bottom-8' }} left-8 right-8 font-display text-2xl leading-snug text-white [text-shadow:0_2px_12px_rgba(15,76,74,0.6)]">Study abroad, with a counsellor who stays with you.</span>
         </aside>
     </main>
 </div>

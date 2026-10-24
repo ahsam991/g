@@ -63,7 +63,7 @@
         <div class="apple-card p-5">
             <div class="flex items-center justify-between">
                 <span class="apple-caption text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Applications</span>
-                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">All Time</span>
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">All Time</span>
             </div>
             <p class="apple-heading mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{{ $applicationCount }}</p>
         </div>
@@ -185,7 +185,7 @@
                             <p class="truncate text-xs font-semibold text-slate-800 group-hover:text-blue transition-colors">{{ $app->candidate->first_name }} {{ $app->candidate->last_name }}</p>
                             <p class="truncate text-[11px] text-slate-500">{{ $app->university?->name ?? '—' }} &middot; {{ $app->created_at->diffForHumans() }}</p>
                         </div>
-                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $app->status_color }} ring-1 ring-black/5">{{ $app->status_label }}</span>
+                        <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $app->status_color }} ring-1 ring-black/5">{{ $app->status_label }}</span>
                     </a>
                 @empty
                     <div class="px-5 py-10 text-center">

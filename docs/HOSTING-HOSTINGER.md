@@ -37,7 +37,10 @@ SMTP through `smtp.hostinger.com`, port 465 with SSL, from `noreply@gconsultancy
 
 ## Deploy sequence
 
-Create the database and user in hPanel, set PHP to 8.2 or 8.3 with the extensions listed in the spec, point the document root at `public/`, upload the archive without `node_modules` or `.git`, write `.env`, then run:
+No SSH? Use `docs/DEPLOY-HOSTINGER-NO-SSH.md` and `scripts/make-hostinger-package.sh` instead; everything below needs a terminal.
+
+
+Create the database and user in hPanel, set PHP to 8.3 with the extensions listed in the spec, point the document root at `public/`, upload the archive without `node_modules` or `.git`, write `.env`, then run:
 
 ```
 composer install --no-dev --optimize-autoloader

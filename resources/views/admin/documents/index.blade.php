@@ -1,5 +1,5 @@
 <x-layouts.crm title="Documents">
-    <x-page-header title="Documents" :subtitle="$documents->total().' '.Str::plural('document', $documents->total()).' uploaded across student profiles'">
+    <x-page-header title="Documents" :subtitle="$documents->total().' '.Str::plural('document', $documents->total())">
         <x-slot:actions>
             <x-primary-button :href="route('candidates.index')">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
@@ -84,13 +84,13 @@
                             <td class="px-4 py-3.5">
                                 <x-status-badge :status="$doc->status" />
                                 @if($doc->expiry_date && $doc->isExpiringSoon())
-                                    <span class="block mt-1 text-[10px] font-bold text-amber-600">Expires {{ $doc->expiry_date->diffForHumans() }}</span>
+                                    <span class="block mt-1 text-[11px] font-bold text-amber-600">Expires {{ $doc->expiry_date->diffForHumans() }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-slate-500 font-medium">
                                 {{ $doc->created_at->diffForHumans() }}
                                 @if($doc->creator)
-                                    <p class="text-[10px] text-slate-400">by {{ $doc->creator->name }}</p>
+                                    <p class="text-[11px] text-slate-400">by {{ $doc->creator->name }}</p>
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-right">

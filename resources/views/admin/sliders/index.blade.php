@@ -34,7 +34,7 @@
                                     @if($slider->image)
                                         <img src="{{ asset('storage/' . $slider->image) }}" alt="" class="h-12 w-20 rounded-xl object-cover ring-1 ring-slate-200 shadow-sm">
                                     @else
-                                        <div class="flex h-12 w-20 items-center justify-center rounded-xl bg-slate-100 text-[10px] text-slate-400 font-medium">No Image</div>
+                                        <div class="flex h-12 w-20 items-center justify-center rounded-xl bg-slate-100 text-[11px] text-slate-400 font-medium">No Image</div>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 font-semibold text-slate-900 group-hover:text-blue transition-colors">{{ Str::limit($slider->title, 55) }}</td>

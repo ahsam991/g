@@ -1,5 +1,5 @@
 <x-layouts.crm title="Security Audit Log">
-    <x-page-header title="Security Audit Log" subtitle="Comprehensive immutable record of actions, role changes, and data mutations. Sensitive secrets are redacted." />
+    <x-page-header title="Security Audit Log" subtitle="Every change in the CRM: who made it and when. Passwords and secrets are never shown." />
 
     <x-data-table :rows="$logs" :searchable="false">
         <x-slot:head>
@@ -18,7 +18,7 @@
                     </td>
                     <td class="px-4 py-3.5">
                         <div class="flex items-center gap-2">
-                            <div class="grid h-6 w-6 place-items-center rounded-lg bg-slate-100 text-[10px] font-bold text-slate-700">
+                            <div class="grid h-6 w-6 place-items-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-700">
                                 {{ Str::upper(Str::substr($log->user?->name ?? 'S', 0, 1)) }}
                             </div>
                             <span class="font-semibold text-slate-900">{{ $log->user?->name ?? 'System Process' }}</span>
@@ -29,7 +29,7 @@
                     </td>
                     <td class="px-4 py-3.5">
                         <p class="font-semibold text-slate-800">{{ class_basename($log->auditable_type) }}</p>
-                        <p class="font-mono text-[10px] text-slate-400">Record ID #{{ $log->auditable_id }}</p>
+                        <p class="font-mono text-[11px] text-slate-400">Record ID #{{ $log->auditable_id }}</p>
                     </td>
                     <td class="px-4 py-3.5 text-xs text-slate-500 font-mono">
                         {{ Str::limit(implode(', ', array_keys($log->after ?? [])), 90) ?: '—' }}

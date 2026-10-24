@@ -52,7 +52,7 @@
 
                     {{-- Large logo centrepiece --}}
                     <div class="absolute inset-0 flex items-center justify-center">
-                        <img src="{{ asset('images/logo.png') }}" alt="Global Consultancy Education" class="h-64 w-auto opacity-90 drop-shadow-lg" width="260" height="260">
+                        <img src="{{ asset('images/logo.png') }}" alt="Global Consultancy Education" class="w-[85%] max-w-md h-auto drop-shadow-lg" width="800" height="186">
                     </div>
 
                     {{-- Country flags floating --}}
@@ -75,7 +75,7 @@
 
                 {{-- Floating card --}}
                 <div class="absolute right-4 top-8 z-20 animate-float rounded-xl border border-line bg-white px-4 py-3 shadow-card">
-                    <p class="text-[10px] font-medium uppercase tracking-wider text-muted">Study in</p>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-muted">Study in</p>
                     <p class="text-sm font-bold text-navy">Top Global Universities</p>
                     <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-muted">
                         <span>UK</span><span>•</span><span>USA</span><span>•</span><span>Canada</span><span>•</span><span>Australia</span>
@@ -187,7 +187,7 @@
                     <div class="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-[#D4941A]/10"></div>
 
                     <div class="relative text-center">
-                        <img src="{{ asset('images/logo.png') }}" alt="GCE" class="mx-auto h-40 w-auto brightness-0 invert opacity-90" loading="lazy">
+                        <img src="{{ asset('images/logo.png') }}" alt="" class="mx-auto h-auto w-full max-w-xs brightness-0 invert opacity-90" width="800" height="186" loading="lazy">
                         <p class="mt-6 font-display text-2xl font-bold text-white">Dream · Plan · Apply · Fly</p>
                         <p class="mt-2 text-sm text-white/60">Your journey to world-class education starts here</p>
                     </div>

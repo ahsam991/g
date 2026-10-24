@@ -81,27 +81,40 @@ php artisan serve
 
 The seeder creates an admin account and prints the password once.
 
+To try each role locally, create one test account per role (refuses to run in production):
+
+```bash
+php artisan db:seed --class=DemoAccountsSeeder
+```
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@gconsultancy.co.uk | Admin@12345 |
+| Consultant | consultant@gconsultancy.co.uk | Consultant@12345 |
+| Student | student@gconsultancy.co.uk | Student@12345 |
+
+These passwords are public, so they exist only on your own machine.
+
 ## Testing
 
 ```bash
-php artisan test          # 199 tests
+php artisan test          # 266 tests
 ./vendor/bin/pint         # Code formatting
 ```
 
 ## Deploy to Hostinger
 
-See `docs/HOSTING-HOSTINGER.md` for the full checklist. Key points:
+Requires PHP 8.3 (select it in hPanel).
 
-- Point the document root at `public/`.
-- Run `composer install --no-dev --optimize-autoloader`.
-- Built assets in `public/build/` are committed, so the server needs no npm.
-- Queue driver `database`, cache `file`, session `database`.
-- No SSH? Import `database/hostinger_upload_final.sql` with phpMyAdmin into a new, empty database. It creates all tables, marks every migration as run, and adds the base data and one admin who must change the password at first sign-in. The file is kept out of git because it holds that admin's password hash.
+**No SSH (File Manager and phpMyAdmin only):** run `bash scripts/make-hostinger-package.sh`, then follow `docs/DEPLOY-HOSTINGER-NO-SSH.md`. The script builds `deploy/hostinger_upload_final.zip`, which includes `vendor/`, the built assets, a root `.htaccess` that keeps `.env` and the source code out of reach, and a `.env` with a new app key. It also copies the database file `hostinger_upload_final.sql` and the optional `hostinger_test_accounts.sql`. All of these hold secrets and stay out of git.
 
-## Roadmap
+**With SSH:** see `docs/HOSTING-HOSTINGER.md`. Point the document root at `public/`, run `composer install --no-dev --optimize-autoloader`, then migrate and seed.
 
-- `docs/PLAN-GAP-AUDIT.md` lists what is still missing from the final build plan: messaging, appointments, finance and payroll, reports and data export, backups, and passport encryption.
-- `docs/CLEANUP-AUDIT.md` records the codebase cleanup.
+Either way: built assets in `public/build/` are committed, so the server needs no npm. Queue driver `database`, cache `file`, session `database`, and one cron job running `schedule:run` every minute.
+
+## Status
+
+Every module in the final build plan is built and tested: students, documents, catalogue, applications (list and board), messaging, appointments, the student portal, finance and payroll, reports, GDPR tools, backups and profile pictures. `docs/PLAN-GAP-AUDIT.md` lists the few deliberate differences and the items that need the owner (a Turnstile key, DNS for email, user testing).
 
 ## Project docs
 

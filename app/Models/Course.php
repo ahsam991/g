@@ -49,6 +49,12 @@ class Course extends Model
             ->withTimestamps();
     }
 
+    /** Documents this course asks every applicant for. */
+    public function requiredDocuments(): BelongsToMany
+    {
+        return $this->belongsToMany(DocumentType::class, 'course_document_types')->withTimestamps()->orderBy('sort_order');
+    }
+
     public function scopeActive($q)
     {
         return $q->where('active', true);

@@ -90,6 +90,20 @@
             </div>
         </fieldset>
 
+        @php($selectedDocs = old('required_documents', $course->exists ? $course->requiredDocuments->pluck('id')->all() : []))
+        <fieldset>
+            <legend class="text-sm font-medium text-ink">Required documents</legend>
+            <p class="text-xs text-muted">Each application to this course gets a checklist of these documents.</p>
+            <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                @foreach($documentTypes as $docType)
+                    <label class="flex min-h-[44px] items-center gap-2 text-sm text-ink">
+                        <input type="checkbox" name="required_documents[]" value="{{ $docType->id }}" @checked(in_array($docType->id, $selectedDocs)) class="rounded border-line text-navy focus:ring-navy">
+                        {{ $docType->name }}
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+
         <div>
             <label class="block text-sm font-medium text-ink">Entry requirements</label>
             <textarea name="requirements" rows="3" class="mt-1 block w-full rounded-lg border border-line bg-canvas px-4 py-2.5 text-sm shadow-sm focus:border-[#8B6508] focus:ring-navy">{{ old('requirements', $course->requirements) }}</textarea>

@@ -1,9 +1,8 @@
 <footer class="bg-navy text-white/80">
     <div class="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:py-16 lg:grid-cols-4">
         <div class="sm:col-span-2 lg:col-span-1">
-            <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <img src="{{ asset('images/logo-sm.png') }}" alt="Global Consultancy" class="h-10 w-auto brightness-0 invert" width="40" height="40">
-                <span class="font-display text-lg font-bold text-white">Global <span class="text-[#D4941A]">Consultancy</span></span>
+            <a href="{{ route('home') }}" class="inline-flex items-center">
+                <img src="{{ asset('images/logo.png') }}" alt="Global Consultancy, Leading Education Support" class="h-12 w-auto brightness-0 invert" width="800" height="186" loading="lazy">
             </a>
             <p class="mt-4 text-sm leading-relaxed text-white/60">Your trusted partner for global education. Helping students explore international study opportunities with personalised guidance.</p>
             <div class="mt-5 flex gap-3">

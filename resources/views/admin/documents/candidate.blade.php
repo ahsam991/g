@@ -44,7 +44,7 @@
                         @endif
                     </div>
                     @if($req->due_date)
-                        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800">Due {{ $req->due_date->format('d M Y') }}</span>
+                        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">Due {{ $req->due_date->format('d M Y') }}</span>
                     @endif
                 </div>
             @endforeach
@@ -105,15 +105,15 @@
                         <div>
                             <h4 class="apple-subheading text-sm font-bold text-slate-900">{{ $type->name }}</h4>
                             @if($isRequired)
-                                <span class="inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-600 ring-1 ring-rose-200 mt-1">Required</span>
+                                <span class="inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600 ring-1 ring-rose-200 mt-1">Required</span>
                             @else
-                                <span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 mt-1">Optional</span>
+                                <span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 mt-1">Optional</span>
                             @endif
                         </div>
                         @if($doc)
                             <x-status-badge :status="$doc->status" />
                         @else
-                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">Missing</span>
+                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400">Missing</span>
                         @endif
                     </div>
 

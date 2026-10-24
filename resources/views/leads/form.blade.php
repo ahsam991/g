@@ -7,7 +7,7 @@
     </div>
 
     <x-page-header :title="$lead->exists ? 'Edit Lead: ' . $lead->uid : 'Capture New Lead'"
-                   subtitle="Record an initial candidate inquiry from walk-ins, phone calls, or digital campaigns." />
+                   subtitle="Record an enquiry from a walk-in, a call or a campaign." />
 
     <form method="POST" action="{{ $lead->exists ? route('leads.update', $lead) : route('leads.store') }}"
           class="apple-card max-w-3xl p-6 sm:p-8 space-y-6">

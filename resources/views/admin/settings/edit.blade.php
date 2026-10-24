@@ -1,5 +1,5 @@
 <x-layouts.crm title="System Settings">
-    <x-page-header title="System Settings" subtitle="Global organization parameters, branding, and notification variables." />
+    <x-page-header title="System Settings" subtitle="Company details, branding and email settings." />
 
     <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6 max-w-4xl">
         @csrf
@@ -20,7 +20,7 @@
                             <x-input-label :for="$setting->key" :value="$setting->label ?? $setting->key" class="text-xs font-semibold text-slate-700" />
                             <x-text-input :id="$setting->key" :name="'settings['.$setting->key.']'"
                                           class="mt-1.5 block w-full text-xs font-medium" :value="old('settings.'.$setting->key, $setting->value)" />
-                            <p class="mt-1 font-mono text-[10px] text-slate-400">{{ $setting->key }}</p>
+                            <p class="mt-1 font-mono text-[11px] text-slate-400">{{ $setting->key }}</p>
                         </div>
                     @endforeach
                 </div>

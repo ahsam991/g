@@ -8,13 +8,19 @@ use App\Models\Candidate;
 use App\Models\Lead;
 use App\Models\University;
 use App\Models\WebsiteEnquiry;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(): View|RedirectResponse
     {
         $user = auth()->user();
+
+        // Students have their own portal; the staff dashboard is not for them.
+        if ($user->isStudent()) {
+            return redirect()->route('portal.dashboard');
+        }
 
         $studentCount = Candidate::visibleTo($user)->count();
         $leadCount = Lead::visibleTo($user)->whereNull('converted_at')->count();

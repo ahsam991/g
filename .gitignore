@@ -29,3 +29,5 @@ Thumbs.db
 /graphify-out
 /.kilo
 /database/hostinger_upload_final.sql
+/database/hostinger_test_accounts.sql
+/deploy

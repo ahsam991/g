@@ -7,7 +7,7 @@
     </div>
 
     <x-page-header title="Import Student Records"
-                   subtitle="Bulk upload student spreadsheets exported from legacy databases or offline Excel workbooks." />
+                   subtitle="Add many students at once from an Excel or CSV file." />
 
     @if(session('import_errors'))
         <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50/80 p-5 shadow-sm backdrop-blur-sm max-w-xl">

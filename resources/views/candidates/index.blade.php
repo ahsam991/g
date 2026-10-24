@@ -1,5 +1,5 @@
 <x-layouts.crm title="Students">
-    <x-page-header title="Students" :subtitle="$candidates->total().' '.Str::plural('student record', $candidates->total()).' registered in CRM'">
+    <x-page-header title="Students" :subtitle="$candidates->total().' '.Str::plural('student', $candidates->total())">
         <x-slot:actions>
             @can('import', App\Models\Candidate::class)
                 <x-secondary-button :href="route('candidates.export', request()->query())">

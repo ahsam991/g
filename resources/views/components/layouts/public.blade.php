@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title ?? 'Study Abroad Consultancy' }} &middot; {{ settings('company.name', 'Global Consultancy Education') }}</title>
+    <x-favicon />
     <meta name="description" content="{{ $description ?? 'Explore international study opportunities with personalised guidance on university applications, scholarships and visa preparation.' }}">
 
     <link rel="canonical" href="{{ url()->current() }}">

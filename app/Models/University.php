@@ -37,6 +37,21 @@ class University extends Model
         return $this->hasMany(Course::class);
     }
 
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(UniversityContact::class)->orderBy('name');
+    }
+
+    public function campuses(): HasMany
+    {
+        return $this->hasMany(UniversityCampus::class)->orderBy('name');
+    }
+
+    public function scholarships(): HasMany
+    {
+        return $this->hasMany(Scholarship::class)->orderBy('name');
+    }
+
     public function scopeActive($q)
     {
         return $q->where('active', true)->orderBy('sort_order');

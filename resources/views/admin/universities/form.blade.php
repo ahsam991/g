@@ -96,4 +96,46 @@
             <a href="{{ route('admin.universities.index') }}" class="rounded-lg px-4 py-2.5 text-sm font-medium text-muted transition hover:text-ink">Cancel</a>
         </div>
     </form>
+
+    @if($university->exists)
+    <div class="mx-auto mt-6 grid max-w-2xl gap-6">
+        @foreach([
+            ['contacts', 'Contacts', 'universities.contacts', [['name', 'Name *', 'text'], ['role', 'Role', 'text'], ['email', 'Email', 'email'], ['phone', 'Phone', 'text']], fn ($c) => trim($c->name.($c->role ? ' · '.$c->role : '')), fn ($c) => collect([$c->email, $c->phone])->filter()->join(' · ')],
+            ['campuses', 'Campuses', 'universities.campuses', [['name', 'Campus name *', 'text'], ['city', 'City', 'text'], ['address', 'Address', 'text']], fn ($c) => $c->name, fn ($c) => collect([$c->city, $c->address])->filter()->join(' · ')],
+        ] as [$relation, $heading, $routeBase, $fields, $titleOf, $detailOf])
+            <section class="rounded-xl border border-line bg-white p-6 shadow-sm" aria-labelledby="{{ $relation }}-heading">
+                <h2 id="{{ $relation }}-heading" class="text-base font-semibold text-ink">{{ $heading }}</h2>
+                <ul class="mt-3 divide-y divide-line">
+                    @forelse($university->{$relation} as $item)
+                        <li class="flex items-start justify-between gap-3 py-2.5">
+                            <div class="min-w-0">
+                                <p class="break-words text-sm font-medium text-ink">{{ $titleOf($item) }}</p>
+                                @if($detailOf($item))<p class="break-words text-xs text-muted">{{ $detailOf($item) }}</p>@endif
+                            </div>
+                            <form method="POST" action="{{ route('admin.'.$routeBase.'.destroy', [$university, $item]) }}" x-data x-on:submit.prevent="confirm('Remove this entry?') && $el.submit()">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="min-h-[44px] px-2 text-xs font-semibold text-red-700 hover:underline">Remove</button>
+                            </form>
+                        </li>
+                    @empty
+                        <li class="py-2.5 text-sm text-muted">None added yet.</li>
+                    @endforelse
+                </ul>
+                <form method="POST" action="{{ route('admin.'.$routeBase.'.store', $university) }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @csrf
+                    @foreach($fields as [$field, $label, $type])
+                        <div>
+                            <label for="{{ $relation }}_{{ $field }}" class="block text-xs font-medium text-ink">{{ $label }}</label>
+                            <input id="{{ $relation }}_{{ $field }}" name="{{ $field }}" type="{{ $type }}" class="mt-1 block w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm focus:border-navy focus:ring-navy" @if(str_ends_with($label, '*')) required @endif>
+                        </div>
+                    @endforeach
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="min-h-[44px] rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white">Add {{ strtolower(rtrim($heading, 's')) }}</button>
+                    </div>
+                </form>
+            </section>
+        @endforeach
+    </div>
+    @endif
 </x-layouts.crm>

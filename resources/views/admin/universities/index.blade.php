@@ -1,5 +1,5 @@
 <x-layouts.crm title="Partner Universities">
-    <x-page-header title="Partner Universities" subtitle="Global higher education partners and institutional catalogues.">
+    <x-page-header title="Partner Universities" subtitle="Partner universities and their courses.">
         <x-slot:actions>
             <x-primary-button :href="route('admin.universities.create')">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -72,7 +72,7 @@
                                 <td class="px-4 py-3.5">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         @if($uni->partner)
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-blue ring-1 ring-blue/20">
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue ring-1 ring-blue/20">
                                                 <span>Official Partner</span>
                                             </span>
                                         @endif

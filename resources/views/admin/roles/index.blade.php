@@ -1,5 +1,5 @@
 <x-layouts.crm title="Roles & Permissions">
-    <x-page-header title="Roles & Permissions" subtitle="Control permission matrices and access authorization across CRM modules." />
+    <x-page-header title="Roles & Permissions" subtitle="What each role can see and do." />
 
     <div class="grid gap-6 sm:grid-cols-3">
         @foreach($roles as $role)
@@ -12,7 +12,7 @@
                             </div>
                             <div>
                                 <h3 class="apple-heading text-lg font-bold text-slate-900">{{ $role->name }}</h3>
-                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
+                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
                                     {{ $role->users_count }} {{ Str::plural('member', $role->users_count) }}
                                 </span>
                             </div>
@@ -41,7 +41,7 @@
                         </x-secondary-button>
                     @else
                         <div class="rounded-xl bg-slate-50 p-2.5 text-center text-[11px] font-semibold text-slate-400">
-                            Root Administrator &bull; Immutable Full Access
+                            Full access. This role cannot be edited.
                         </div>
                     @endif
                 </div>

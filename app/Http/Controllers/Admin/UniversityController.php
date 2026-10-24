@@ -61,6 +61,7 @@ class UniversityController extends Controller
         $this->authorize('update', $university);
 
         $destinations = Destination::active()->get(['id', 'name']);
+        $university->load(['contacts', 'campuses']);
 
         return view('admin.universities.form', compact('university', 'destinations'));
     }

@@ -47,6 +47,7 @@ class Candidate extends Model
     {
         return [
             'date_of_birth' => 'date',
+            'passport_number' => 'encrypted',
             'passport_expiry' => 'date',
             'archived_at' => 'datetime',
             'budget_per_year' => 'decimal:2',
@@ -54,6 +55,31 @@ class Candidate extends Model
     }
 
     // Visibility --------------------------------------------------------
+
+    public function guardians(): HasMany
+    {
+        return $this->hasMany(StudentGuardian::class)->orderBy('full_name');
+    }
+
+    public function contactLogs(): HasMany
+    {
+        return $this->hasMany(ContactLog::class)->orderByDesc('occurred_at');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class)->latest('id');
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class)->orderBy('created_at');
+    }
+
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class)->orderBy('starts_at');
+    }
 
     public function documents(): HasMany
     {
@@ -68,6 +94,31 @@ class Candidate extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(CandidateAttachment::class)->latest('id');
+    }
+
+    /** Keyed hash of a normalised passport number, for exact-match lookups on the encrypted column. */
+    public static function passportHash(?string $passport): ?string
+    {
+        $normalised = strtoupper(trim((string) $passport));
+
+        return $normalised === '' ? null : hash_hmac('sha256', $normalised, (string) config('app.key'));
+    }
+
+    /** Last four characters only, for screens that do not need the full number. */
+    public function maskedPassport(): ?string
+    {
+        $plain = $this->passport_number;
+
+        return $plain ? str_repeat('•', max(0, strlen($plain) - 4)).substr($plain, -4) : null;
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $candidate) {
+            if ($candidate->isDirty('passport_number')) {
+                $candidate->passport_hash = self::passportHash($candidate->passport_number);
+            }
+        });
     }
 
     public function consultantColumn(): string
@@ -190,7 +241,7 @@ class Candidate extends Model
                 ->orWhere('last_name', 'like', "{$term}%")
                 ->orWhere('email', 'like', "{$term}%")
                 ->orWhere('phone', 'like', "{$term}%")
-                ->orWhere('passport_number', 'like', "{$term}%");
+                ->orWhere('passport_hash', self::passportHash($term));
         });
     }
 }

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Candidate;
 use App\Models\Course;
 use App\Models\Destination;
 use App\Models\Intake;
 use App\Models\StudyLevel;
+use App\Services\EligibilityChecker;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +17,7 @@ class CatalogueController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(Request $request): View
+    public function index(Request $request, EligibilityChecker $checker): View
     {
         $this->authorize('viewAny', Course::class);
 
@@ -27,7 +29,22 @@ class CatalogueController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        // Optional: check every listed course against one student's results.
+        $candidate = null;
+        $eligibility = [];
+        if ($request->filled('candidate')) {
+            $candidate = Candidate::visibleTo($request->user())
+                ->with(['englishTests', 'qualifications'])
+                ->findOrFail($request->integer('candidate'));
+            foreach ($courses as $course) {
+                $eligibility[$course->id] = $checker->check($candidate, $course);
+            }
+        }
+
         return view('admin.catalogue.index', [
+            'candidate' => $candidate,
+            'eligibility' => $eligibility,
+            'students' => Candidate::visibleTo($request->user())->orderBy('first_name')->limit(300)->get(['id', 'uid', 'first_name', 'last_name']),
             'courses' => $courses,
             'countries' => Destination::active()->get(['id', 'name']),
             'levels' => StudyLevel::active()->get(['id', 'name']),

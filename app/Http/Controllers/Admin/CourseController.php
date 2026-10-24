@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CourseRequest;
 use App\Models\Course;
+use App\Models\DocumentType;
 use App\Models\Intake;
 use App\Models\StudyLevel;
 use App\Models\Subject;
@@ -28,8 +29,9 @@ class CourseController extends Controller
     {
         $this->authorize('create', Course::class);
 
-        $course = Course::create($request->safe()->except(['intakes', 'deadlines']));
+        $course = Course::create($request->safe()->except(['intakes', 'deadlines', 'required_documents']));
         $this->syncIntakes($course, $request);
+        $course->requiredDocuments()->sync($request->input('required_documents', []));
 
         return redirect()->route('admin.catalogue.index')->with('status', 'Course created.');
     }
@@ -38,15 +40,16 @@ class CourseController extends Controller
     {
         $this->authorize('update', $course);
 
-        return $this->form($course->load('intakes'));
+        return $this->form($course->load(['intakes', 'requiredDocuments']));
     }
 
     public function update(CourseRequest $request, Course $course): RedirectResponse
     {
         $this->authorize('update', $course);
 
-        $course->update($request->safe()->except(['intakes', 'deadlines']));
+        $course->update($request->safe()->except(['intakes', 'deadlines', 'required_documents']));
         $this->syncIntakes($course, $request);
+        $course->requiredDocuments()->sync($request->input('required_documents', []));
 
         return redirect()->route('admin.catalogue.index')->with('status', 'Course updated.');
     }
@@ -68,6 +71,7 @@ class CourseController extends Controller
             'studyLevels' => StudyLevel::active()->get(['id', 'name']),
             'subjects' => Subject::active()->get(['id', 'name']),
             'intakes' => Intake::active()->get(['id', 'name']),
+            'documentTypes' => DocumentType::active()->orderBy('sort_order')->get(['id', 'name']),
         ]);
     }
 

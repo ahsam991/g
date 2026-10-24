@@ -108,7 +108,16 @@ class CandidateController extends Controller
             'counsellingSessions.user:id,name',
             'customFields.creator:id,name',
             'attachments.uploader:id,name',
+            'messages.sender:id,name,role_id',
+            'guardians',
+            'contactLogs' => fn ($q) => $q->with('author:id,name')->limit(30),
+            'applications:id,uid,candidate_id',
         ]);
+
+        // Staff opening the thread have now seen the student's messages.
+        if (! $request->user()->isStudent()) {
+            $candidate->messages()->whereNull('read_by_staff_at')->update(['read_by_staff_at' => now()]);
+        }
 
         return view('candidates.show', [
             'candidate' => $candidate,

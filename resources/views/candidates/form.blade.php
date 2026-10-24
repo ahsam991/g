@@ -7,7 +7,7 @@
     </div>
 
     <x-page-header :title="$candidate->exists ? 'Edit: '.$candidate->full_name : 'Register New Student'"
-                   subtitle="Candidate record details. Identity parameters (name and email) are required; other sections can be completed subsequently." />
+                   subtitle="Name and email are required. You can fill in the rest later." />
 
     @if(session('duplicates'))
         <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50/80 p-5 shadow-sm backdrop-blur-sm">

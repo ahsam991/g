@@ -6,7 +6,7 @@
         </a>
     </div>
 
-    <x-page-header :title="$user->exists ? 'Edit: '.$user->name : 'Create Staff User'" subtitle="CRM authentication credentials, authorization role, and office assignment." />
+    <x-page-header :title="$user->exists ? 'Edit: '.$user->name : 'Create Staff User'" subtitle="Sign-in details, role and office." />
 
     <form method="POST"
           action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}"

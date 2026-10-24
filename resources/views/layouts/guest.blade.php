@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>Sign in &middot; {{ settings('company.name', config('app.name')) }}</title>
+    <x-favicon />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,11 +21,11 @@
         {{-- Brand Logo --}}
         <a href="/" class="group inline-flex items-center gap-3 apple-press mb-6">
             <div class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-tr from-white/20 to-white/5 border border-line shadow-inner">
-                <img src="{{ asset('images/logo-sm.png') }}" alt="GCE" class="h-8 w-auto" width="32" height="32">
+                <img src="{{ asset('images/logo-mark.png') }}" alt="" class="h-9 w-9" width="36" height="36">
             </div>
             <div class="text-left leading-tight">
                 <span class="font-display text-lg font-bold tracking-tight text-ink group-hover:text-gold transition-colors">Global <span class="text-[#8B6508]">Consultancy</span></span>
-                <span class="block text-[10px] tracking-widest text-muted uppercase font-semibold">Education CRM Workspace</span>
+                <span class="block text-[11px] tracking-widest text-muted uppercase font-semibold">Education CRM</span>
             </div>
         </a>
     </div>

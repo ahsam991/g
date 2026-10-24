@@ -1,5 +1,5 @@
 <x-layouts.crm title="Destinations">
-    <x-page-header title="Study Destinations" subtitle="Countries and regions promoted to prospective candidates across the website and CRM.">
+    <x-page-header title="Study Destinations" subtitle="Countries shown on the website and used across the CRM.">
         <x-slot:actions>
             <x-primary-button :href="route('admin.destinations.create')">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -37,7 +37,7 @@
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <x-status-badge :status="$dest->active ? 'active' : 'inactive'" />
                                         @if($dest->featured)
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-300">
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-300">
                                                 Featured
                                             </span>
                                         @endif

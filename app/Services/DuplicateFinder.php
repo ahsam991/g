@@ -29,7 +29,7 @@ class DuplicateFinder
             ->withTrashed();
 
         if ($passport !== '') {
-            foreach ((clone $query)->where('passport_number', $passport)->get() as $candidate) {
+            foreach ((clone $query)->where('passport_hash', Candidate::passportHash($passport))->get() as $candidate) {
                 $matches->push(['candidate' => $candidate, 'reason' => 'Same passport number', 'confidence' => 'high']);
             }
         }

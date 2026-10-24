@@ -33,6 +33,8 @@ class CourseRequest extends FormRequest
             'intakes.*' => 'integer|exists:intakes,id',
             'deadlines' => 'nullable|array',
             'deadlines.*' => 'nullable|date',
+            'required_documents' => 'nullable|array',
+            'required_documents.*' => 'integer|exists:document_types,id',
             'active' => 'sometimes|boolean',
         ];
     }

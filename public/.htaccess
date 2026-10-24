@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Refuse dotfiles (.env, .htaccess); .well-known stays open for SSL.
+    RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

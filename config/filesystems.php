@@ -33,7 +33,17 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: files are served only through controllers with a policy check.
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Student documents, attachments, avatars and backups. Never web-reachable.
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'visibility' => 'private',
             'throw' => false,
             'report' => false,
         ],

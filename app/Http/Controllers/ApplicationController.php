@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use App\Models\ApplicationNote;
 use App\Models\Candidate;
+use App\Models\CandidateDocument;
 use App\Models\Task;
 use App\Models\University;
 use App\Services\ApplicationStateMachine;
@@ -38,6 +39,19 @@ class ApplicationController extends Controller
                         ->orWhere('last_name', 'like', "%{$s}%")
                         ->orWhere('uid', 'like', "%{$s}%"));
             });
+        }
+
+        if ($request->input('view') === 'board') {
+            // The board shows the 300 most recent applications, each with the moves this user may make.
+            $cards = $query->limit(300)->get()->map(fn (Application $application) => [
+                'application' => $application,
+                'allowed' => $this->machine->getAllowed($application, $user),
+            ]);
+
+            return view('applications.board', [
+                'stages' => collect(Application::STAGES)->map(fn ($statuses) => $cards->filter(fn ($card) => in_array($card['application']->status, $statuses, true))->values()),
+                'total' => $cards->count(),
+            ]);
         }
 
         $applications = $query->paginate(20)->withQueryString();
@@ -101,7 +115,8 @@ class ApplicationController extends Controller
         $application->load([
             'candidate',
             'university',
-            'course',
+            'course.requiredDocuments',
+            'commissions.consultant:id,name',
             'consultant',
             'statusHistory.changedBy',
             'notes.author',
@@ -110,7 +125,13 @@ class ApplicationController extends Controller
 
         $allowed = $this->machine->getAllowed($application, auth()->user());
 
-        return view('applications.show', compact('application', 'allowed'));
+        $uploaded = CandidateDocument::where('candidate_id', $application->candidate_id)->get()->keyBy('document_type_id');
+        $checklist = ($application->course?->requiredDocuments ?? collect())->map(fn ($type) => [
+            'name' => $type->name,
+            'status' => $uploaded->get($type->id)?->status ?? 'missing',
+        ]);
+
+        return view('applications.show', compact('application', 'allowed', 'checklist'));
     }
 
     public function transition(Request $request, Application $application): RedirectResponse
@@ -122,12 +143,16 @@ class ApplicationController extends Controller
             'reason' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $this->machine->transition(
-            $application,
-            $request->input('to_status'),
-            $request->user(),
-            $request->input('reason'),
-        );
+        try {
+            $this->machine->transition(
+                $application,
+                $request->input('to_status'),
+                $request->user(),
+                $request->input('reason'),
+            );
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['to_status' => $e->getMessage()])->withInput();
+        }
 
         return back()->with('status', 'Status updated.');
     }

@@ -1,5 +1,5 @@
 <x-layouts.crm title="Services">
-    <x-page-header title="Consultancy Services" subtitle="Specialized education and visa advisory services displayed across marketing touchpoints.">
+    <x-page-header title="Consultancy Services" subtitle="Services shown on the website.">
         <x-slot:actions>
             <x-primary-button :href="route('admin.services.create')">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -28,7 +28,7 @@
 
                             <div class="flex items-center gap-1.5">
                                 @if($service->featured)
-                                    <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-300">Featured</span>
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-300">Featured</span>
                                 @endif
                                 <x-status-badge :status="$service->active ? 'active' : 'inactive'" />
                             </div>

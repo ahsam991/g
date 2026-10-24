@@ -6,7 +6,7 @@
         </a>
     </div>
 
-    <x-page-header title="Initiate University Application" subtitle="Create an institutional pipeline file and track candidate submission milestones." />
+    <x-page-header title="Initiate University Application" subtitle="Start an application for a student." />
 
     <form method="POST" action="{{ route('applications.store') }}" class="apple-card max-w-2xl p-6 sm:p-8 space-y-6">
         @csrf

@@ -75,42 +75,42 @@
 
                 <dl class="grid gap-4 sm:grid-cols-2 text-xs">
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Phone</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Phone</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->phone ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Country of Residence</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Country of Residence</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->country ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Destination</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Destination</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->preferred_destination ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Study Level</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Study Level</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->preferred_level ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Subject Area</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Subject Area</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->preferred_subject ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Acquisition Source</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Acquisition Source</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->source?->name ?: 'Direct enquiry' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Consultant</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Assigned Consultant</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->consultant?->name ?: 'Unassigned' }}</dd>
                     </div>
                     <div>
-                        <dt class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Branch Office</dt>
+                        <dt class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Branch Office</dt>
                         <dd class="mt-1 font-semibold text-slate-800">{{ $lead->branch?->name ?: 'Headquarters' }}</dd>
                     </div>
                 </dl>
 
                 @if($lead->notes)
                     <div class="mt-6 rounded-xl bg-slate-50/80 p-4 border border-slate-100">
-                        <p class="apple-caption text-[10px] font-bold text-slate-400 uppercase tracking-wider">Inquiry Notes</p>
+                        <p class="apple-caption text-[11px] font-bold text-slate-400 uppercase tracking-wider">Inquiry Notes</p>
                         <p class="mt-1.5 whitespace-pre-line text-xs font-medium text-slate-700 leading-relaxed">{{ $lead->notes }}</p>
                     </div>
                 @endif
@@ -120,7 +120,7 @@
             <section class="apple-card p-6">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                     <h3 class="apple-subheading text-base font-bold text-slate-900">Activity & Engagement</h3>
-                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">{{ $activities->count() }} entries</span>
+                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">{{ $activities->count() }} entries</span>
                 </div>
 
                 @can('update', $lead)

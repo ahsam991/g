@@ -1,6 +1,7 @@
 <x-layouts.crm title="Applications">
-    <x-page-header title="Applications" :subtitle="$applications->total().' '.Str::plural('application', $applications->total()).' tracked across partner universities'">
+    <x-page-header title="Applications" :subtitle="$applications->total().' '.Str::plural('application', $applications->total())">
         <x-slot:actions>
+            <a href="{{ route('applications.index', ['view' => 'board']) }}" class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Board view</a>
             @can('create', App\Models\Application::class)
             <x-primary-button :href="route('applications.create')">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>

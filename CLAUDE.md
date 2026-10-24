@@ -7,7 +7,7 @@ Laravel 11 system for Global Consultancy Education: public site, CRM, and candid
 - Never load the full spec. Grep it for a keyword if a detail is missing.
 
 ## Stack
-PHP 8.2 target (8.3 local), Laravel 12, MySQL 8, Blade, Tailwind 3.4, Alpine 3, Vite, Breeze, DomPDF, maatwebsite/excel, pragmarx/google2fa.
+PHP 8.3 (Hostinger: select 8.3 in hPanel), Laravel 12, MySQL 8, Blade, Tailwind 3.4, Alpine 3, Vite, Breeze, DomPDF, maatwebsite/excel, pragmarx/google2fa.
 Public-site glass effects: vendored liquid-glass-js in `resources/vendor/liquid-glass/`; usage rules in the `liquid-glass` skill (`.claude/skills/liquid-glass/SKILL.md`).
 
 ## Roles (3)

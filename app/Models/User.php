@@ -37,7 +37,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
     ];
 
     protected $fillable = [
-        'name', 'email', 'password', 'phone', 'role_id', 'team_id', 'branch_id', 'candidate_id',
+        'name', 'email', 'password', 'phone', 'avatar_path', 'role_id', 'team_id', 'branch_id', 'candidate_id', 'commission_rate', 'base_salary',
         'status', 'must_change_password',
     ];
 
@@ -92,6 +92,21 @@ class User extends Authenticatable implements MustVerifyEmailContract
     }
 
     /** The student record behind a portal account. */
+    public function commissionLines(): HasMany
+    {
+        return $this->hasMany(Commission::class, 'consultant_id');
+    }
+
+    public function salaryLogs(): HasMany
+    {
+        return $this->hasMany(SalaryLog::class)->orderByDesc('period');
+    }
+
+    public function availabilitySlots(): HasMany
+    {
+        return $this->hasMany(AvailabilitySlot::class)->orderBy('weekday')->orderBy('starts_at');
+    }
+
     public function candidate(): BelongsTo
     {
         return $this->belongsTo(Candidate::class);

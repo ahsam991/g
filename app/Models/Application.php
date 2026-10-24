@@ -63,6 +63,16 @@ class Application extends Model
         'visa_refused' => 'Visa Refused',
     ];
 
+    /** Board columns: the 22 statuses grouped into the stages staff think in. */
+    public const STAGES = [
+        'Preparing' => ['draft', 'profile_check', 'document_pending', 'ready_to_apply'],
+        'Submitted' => ['submitted', 'acknowledged', 'under_review', 'interview_required'],
+        'Offer' => ['conditional_offer', 'unconditional_offer', 'deposit_required', 'deposit_paid'],
+        'Visa' => ['cas_requested', 'cas_issued', 'visa_preparation', 'visa_applied', 'visa_approved'],
+        'Done' => ['enrolled', 'closed'],
+        'Stopped' => ['rejected', 'withdrawn', 'visa_refused'],
+    ];
+
     public const STATUS_COLORS = [
         'draft' => 'bg-gray-100 text-gray-600',
         'profile_check' => 'bg-yellow-50 text-yellow-700',
@@ -126,6 +136,11 @@ class Application extends Model
     public function statusHistory(): HasMany
     {
         return $this->hasMany(ApplicationStatusHistory::class);
+    }
+
+    public function commissions(): HasMany
+    {
+        return $this->hasMany(Commission::class);
     }
 
     public function notes(): HasMany

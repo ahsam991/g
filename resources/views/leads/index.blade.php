@@ -1,5 +1,5 @@
 <x-layouts.crm title="Leads">
-    <x-page-header title="Leads" :subtitle="$leads->total().' '.Str::plural('lead', $leads->total()).' currently in pipeline'">
+    <x-page-header title="Leads" :subtitle="$leads->total().' '.Str::plural('lead', $leads->total())">
         <x-slot:actions>
             @can('create', App\Models\Lead::class)
                 <x-primary-button :href="route('leads.create')">
@@ -88,7 +88,7 @@
                                 <div class="flex items-center gap-2">
                                     <span class="font-semibold text-slate-900 group-hover:text-blue transition-colors">{{ $lead->fullName() }}</span>
                                     @if($lead->is_duplicate)
-                                        <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-300">Duplicate</span>
+                                        <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-300">Duplicate</span>
                                     @endif
                                 </div>
                             </td>
