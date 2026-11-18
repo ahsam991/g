@@ -50,5 +50,16 @@
       "Bash(git status:*)",
       "Bash(git diff:*)"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "claude-code-skills": {
+      "source": {
+        "source": "github",
+        "repo": "alirezarezvani/claude-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "engineering-skills@claude-code-skills": true
   }
 }
