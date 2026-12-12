@@ -33,7 +33,8 @@ class CandidateRequest extends FormRequest
             'settlement_status' => ['nullable', 'string', 'max:60'],
             'share_code' => ['nullable', 'string', 'max:20'],
             'country_of_residence' => ['nullable', 'string', 'max:80'],
-            'passport_number' => ['nullable', 'string', 'max:40'],
+            // Passport numbers are uppercase letters and digits, 5 to 20 characters, after prepareForValidation().
+            'passport_number' => ['nullable', 'string', 'min:5', 'max:20', 'regex:/^[A-Z0-9]+$/'],
             'passport_expiry' => ['nullable', 'date', 'after:today'],
             'marital_status' => ['nullable', 'string', 'max:20'],
             'preferred_destination' => ['nullable', 'string', 'max:80'],

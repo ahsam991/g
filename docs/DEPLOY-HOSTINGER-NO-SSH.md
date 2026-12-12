@@ -4,19 +4,23 @@ For the site owner. Everything is done in hPanel (File Manager, Databases, phpMy
 
 ## 1. Build the upload files (on your computer)
 
+This needs a local MySQL server and the PHP, Composer and Node tools. Run the two steps in this order:
+
 ```bash
-bash scripts/make-hostinger-package.sh
+bash scripts/make-hostinger-sql.sh      # 1. builds the database dump
+bash scripts/make-hostinger-package.sh  # 2. builds the site zip
 ```
+
+The SQL step migrates a clean database in production mode and seeds only the production admin. It prints that admin's random password once. Save it: you need it for your first sign-in, and it must be changed then.
 
 This creates the `deploy/` folder:
 
 | File | What it is |
 | --- | --- |
 | `hostinger_upload_final.zip` | The whole site, with `vendor/`, the built CSS and JS, a root `.htaccess`, and a `.env` with a new `APP_KEY` |
-| `hostinger_upload_final.sql` | All 72 tables, base data and the admin account |
-| `hostinger_test_accounts.sql` | Optional: one test consultant and one test student |
+| `hostinger_upload_final.sql` | All tables, base data and the production admin account. No test or demo accounts |
 
-The zip and the SQL files hold secrets (the app key and password hashes). Keep them private and never commit them; `deploy/` is in `.gitignore`.
+The zip and the SQL file hold secrets (the app key and password hashes). Keep them private and never commit them; `deploy/` is in `.gitignore`.
 
 ## 2. Set PHP to 8.3
 
@@ -27,7 +31,8 @@ On the Extensions tab, make sure these are ticked: `gd`, `zip`, `fileinfo`, `mbs
 
 1. hPanel > Databases > MySQL Databases: create a database and a user, and note the three names and the password.
 2. Open phpMyAdmin for that database, then Import > `hostinger_upload_final.sql` > Go.
-3. Optional, for testing each role: Import > `hostinger_test_accounts.sql` > Go.
+
+Test accounts are not provided for the live site, because they would have known passwords. Create any extra users from the CRM once you are signed in as the admin.
 
 ## 4. Upload the site
 

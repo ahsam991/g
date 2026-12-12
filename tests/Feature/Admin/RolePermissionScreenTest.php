@@ -23,7 +23,7 @@ class RolePermissionScreenTest extends TestCase
         $admin = User::factory()->admin()->create();
         $consultantRole = Role::where('slug', Role::CONSULTANT)->sole();
 
-        $this->actingAs($admin)->put("/admin/roles/{$consultantRole->id}", [
+        $this->confirmed($admin)->put("/admin/roles/{$consultantRole->id}", [
             'permissions' => ['candidates.view', 'documents.view'],
         ])->assertRedirect(route('admin.roles.index'));
 
@@ -39,7 +39,7 @@ class RolePermissionScreenTest extends TestCase
         $adminRole = Role::where('slug', Role::ADMIN)->sole();
         $before = $adminRole->permissions()->count();
 
-        $this->actingAs($admin)->put("/admin/roles/{$adminRole->id}", ['permissions' => []])
+        $this->confirmed($admin)->put("/admin/roles/{$adminRole->id}", ['permissions' => []])
             ->assertSessionHasErrors('permissions');
 
         $this->assertSame($before, $adminRole->refresh()->permissions()->count());
@@ -50,7 +50,7 @@ class RolePermissionScreenTest extends TestCase
         $admin = User::factory()->admin()->create();
         $role = Role::where('slug', Role::CONSULTANT)->sole();
 
-        $this->actingAs($admin)->put("/admin/roles/{$role->id}", [
+        $this->confirmed($admin)->put("/admin/roles/{$role->id}", [
             'permissions' => ['made.up.permission'],
         ])->assertSessionHasErrors('permissions.0');
     }

@@ -88,6 +88,12 @@ class CandidatePolicy
         return $user->hasPermission('candidates.import');
     }
 
+    /** Exports leave the system, so they need the same permission as import and are logged on every run. */
+    public function export(User $user): bool
+    {
+        return $user->hasPermission('candidates.import');
+    }
+
     /** A consultant may only touch what is assigned to them. */
     private function owns(User $user, Candidate $candidate): bool
     {

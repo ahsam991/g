@@ -6,12 +6,14 @@ use App\Models\Application;
 use App\Models\ApplicationNote;
 use App\Models\Candidate;
 use App\Models\CandidateDocument;
+use App\Models\Course;
 use App\Models\Task;
 use App\Models\University;
 use App\Services\ApplicationStateMachine;
 use App\Services\Uid;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
@@ -67,7 +69,7 @@ class ApplicationController extends Controller
         $this->authorize('create', Application::class);
 
         $candidate = $request->filled('candidate')
-            ? Candidate::findOrFail($request->input('candidate'))
+            ? Candidate::visibleTo($request->user())->findOrFail($request->input('candidate'))
             : null;
 
         $candidates = Candidate::visibleTo($request->user())
@@ -75,8 +77,9 @@ class ApplicationController extends Controller
             ->get(['id', 'first_name', 'last_name', 'uid']);
 
         $universities = University::where('active', true)->orderBy('name')->get(['id', 'name']);
+        $courses = Course::active()->orderBy('name')->get(['id', 'name', 'university_id']);
 
-        return view('applications.create', compact('candidate', 'candidates', 'universities'));
+        return view('applications.create', compact('candidate', 'candidates', 'universities', 'courses'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -84,12 +87,20 @@ class ApplicationController extends Controller
         $this->authorize('create', Application::class);
 
         $data = $request->validate([
-            'candidate_id' => ['required', 'exists:candidates,id'],
+            'candidate_id' => ['required', 'integer', 'exists:candidates,id'],
             'university_id' => ['required', 'exists:universities,id'],
+            'course_id' => [
+                'nullable',
+                Rule::exists('courses', 'id')->where('university_id', $request->input('university_id')),
+            ],
             'intake_month' => ['nullable', 'string', 'max:20'],
             'intake_year' => ['nullable', 'integer', 'min:2020', 'max:2035'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        // Scoped lookup: a consultant can only open an application for a student assigned to them.
+        // An out-of-scope id gets a 404, the same as an id that does not exist.
+        Candidate::visibleTo($request->user())->findOrFail($data['candidate_id']);
 
         $data['uid'] = $this->uid->next('APP');
         $data['assigned_to'] = $request->user()->isConsultant()

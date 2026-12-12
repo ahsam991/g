@@ -6,6 +6,7 @@ use App\Models\Candidate;
 use App\Models\Lead;
 use App\Models\LeadSource;
 use App\Models\User;
+use App\Services\LeadConverter;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\LeadSourceSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -34,6 +35,7 @@ class LeadTest extends TestCase
             'phone' => '+880 1700 000000',
             'country' => 'United Kingdom',
             'message' => 'I want to study in the UK.',
+            'privacy' => '1',
         ]);
 
         $response->assertRedirect();
@@ -48,6 +50,40 @@ class LeadTest extends TestCase
         $this->assertEquals('Hasan', $lead->last_name);
         $this->assertStringStartsWith('LD-', $lead->uid);
         $this->assertEquals('new', $lead->status);
+    }
+
+    public function test_an_enquiry_without_the_privacy_notice_is_rejected(): void
+    {
+        $this->post(route('enquiry.store'), [
+            'name' => 'No Consent',
+            'email' => 'noconsent@example.com',
+            'message' => 'Hello',
+        ])->assertSessionHasErrors('privacy');
+
+        $this->assertDatabaseMissing('website_enquiries', ['email' => 'noconsent@example.com']);
+        $this->assertDatabaseMissing('leads', ['email' => 'noconsent@example.com']);
+    }
+
+    public function test_converting_an_enquiry_carries_the_privacy_consent_onto_the_student(): void
+    {
+        $this->post(route('enquiry.store'), [
+            'name' => 'Consent Carrier',
+            'email' => 'carrier@example.com',
+            'message' => 'Please call',
+            'privacy' => '1',
+        ])->assertRedirect();
+
+        $lead = Lead::where('email', 'carrier@example.com')->sole();
+        $admin = User::factory()->admin()->create();
+
+        $candidate = app(LeadConverter::class)->convert($lead, $admin);
+
+        $this->assertDatabaseHas('gdpr_consents', [
+            'candidate_id' => $candidate->id,
+            'consent_type' => 'privacy_notice',
+            'given' => true,
+            'policy_version' => config('app.privacy_policy_version'),
+        ]);
     }
 
     public function test_honeypot_blocks_bot_submissions(): void
@@ -224,6 +260,7 @@ class LeadTest extends TestCase
             'name' => 'Dupe Test',
             'email' => 'dupe@example.com',
             'message' => 'Another enquiry',
+            'privacy' => '1',
         ]);
 
         $leads = Lead::where('email', 'dupe@example.com')->get();

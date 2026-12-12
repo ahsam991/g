@@ -6,6 +6,7 @@ use App\Models\Candidate;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\User;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -13,7 +14,9 @@ class InvoiceService
 {
     public function __construct(private Uid $uid) {}
 
-    /** @param array<int, array{description: string, quantity: float|int|string, unit_price: float|int|string}> $items */
+    /**
+     * @param  array<int, array{description: string, quantity: float|int|string, unit_price: float|int|string}>  $items
+     */
     public function create(Candidate $candidate, array $items, string $issueDate, ?string $dueDate, string $currency, ?string $notes, User $actor): Invoice
     {
         return DB::transaction(function () use ($candidate, $items, $issueDate, $dueDate, $currency, $notes, $actor) {
@@ -28,40 +31,60 @@ class InvoiceService
                 'created_by' => $actor->id,
             ]);
 
-            $total = 0;
+            $totalMinor = 0;
             foreach ($items as $item) {
-                $amount = round((float) $item['quantity'] * (float) $item['unit_price'], 2);
-                $total += $amount;
+                // Quantity is a count in hundredths (1.5 is 150), so the line is unit price times that, over 100.
+                $unitMinor = Money::toMinor($item['unit_price']);
+                $quantityHundredths = Money::toMinor($item['quantity']);
+                $amountMinor = Money::ratio($unitMinor, $quantityHundredths, 100);
+
+                $totalMinor += $amountMinor;
                 $invoice->items()->create([
                     'description' => $item['description'],
                     'quantity' => $item['quantity'],
-                    'unit_price' => $item['unit_price'],
-                    'amount' => $amount,
+                    'unit_price' => Money::fromMinor($unitMinor),
+                    'amount' => Money::fromMinor($amountMinor),
                 ]);
             }
 
-            $invoice->update(['total' => round($total, 2)]);
+            $invoice->update(['total' => Money::fromMinor($totalMinor)]);
 
             return $invoice;
         });
     }
 
-    public function recordPayment(Invoice $invoice, float $amount, string $paidOn, string $method, ?string $reference, User $actor): Payment
+    /**
+     * Records a payment against an invoice. The invoice row is locked and the balance is checked again
+     * inside that lock, so two payments arriving together cannot both pass the check and overpay.
+     */
+    public function recordPayment(Invoice $invoice, float|string $amount, string $paidOn, string $method, ?string $reference, User $actor): Payment
     {
-        if ($invoice->status === 'void') {
-            throw new InvalidArgumentException('This invoice is void and cannot take payments.');
-        }
-        if ($amount <= 0 || $amount > $invoice->balance() + 0.001) {
-            throw new InvalidArgumentException('The payment must be more than zero and no more than the balance of '.number_format($invoice->balance(), 2).'.');
-        }
+        $amountMinor = Money::toMinor($amount);
 
-        return DB::transaction(function () use ($invoice, $amount, $paidOn, $method, $reference, $actor) {
-            $payment = $invoice->payments()->create([
-                'amount' => $amount, 'paid_on' => $paidOn, 'method' => $method, 'reference' => $reference, 'recorded_by' => $actor->id,
+        return DB::transaction(function () use ($invoice, $amountMinor, $paidOn, $method, $reference, $actor) {
+            $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === 'void') {
+                throw new InvalidArgumentException('This invoice is void and cannot take payments.');
+            }
+
+            $balanceMinor = Money::toMinor($locked->total) - Money::toMinor($locked->paid_total);
+            if ($amountMinor <= 0 || $amountMinor > $balanceMinor) {
+                throw new InvalidArgumentException('The payment must be more than zero and no more than the balance of '.Money::fromMinor($balanceMinor).'.');
+            }
+
+            $payment = $locked->payments()->create([
+                'amount' => Money::fromMinor($amountMinor), 'paid_on' => $paidOn, 'method' => $method,
+                'reference' => $reference, 'recorded_by' => $actor->id,
             ]);
 
-            $paid = round((float) $invoice->paid_total + $amount, 2);
-            $invoice->update(['paid_total' => $paid, 'status' => $paid >= (float) $invoice->total ? 'paid' : 'part_paid']);
+            $paidMinor = Money::toMinor($locked->paid_total) + $amountMinor;
+            $locked->update([
+                'paid_total' => Money::fromMinor($paidMinor),
+                'status' => $paidMinor >= Money::toMinor($locked->total) ? 'paid' : 'part_paid',
+            ]);
+
+            $invoice->setRawAttributes($locked->getAttributes());
 
             return $payment;
         });

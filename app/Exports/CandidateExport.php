@@ -10,7 +10,21 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 /** Exports whatever the current filter selected, not the whole table. */
 class CandidateExport implements FromQuery, WithHeadings, WithMapping
 {
-    public function __construct(private readonly Builder $query) {}
+    /** @param  bool  $unmaskPassport  Only ever true for an admin who asked for it. Everyone else gets a masked number. */
+    public function __construct(
+        private readonly Builder $query,
+        private readonly bool $unmaskPassport = false,
+    ) {}
+
+    /** Shows only the last three characters of a passport number. */
+    public static function maskPassport(?string $number): ?string
+    {
+        if ($number === null || $number === '') {
+            return null;
+        }
+
+        return str_repeat('*', max(0, strlen($number) - 3)).substr($number, -3);
+    }
 
     public function query(): Builder
     {
@@ -37,7 +51,7 @@ class CandidateExport implements FromQuery, WithHeadings, WithMapping
             $candidate->phone,
             $candidate->date_of_birth?->format('Y-m-d'),
             $candidate->nationality,
-            $candidate->passport_number,
+            $this->unmaskPassport ? $candidate->passport_number : self::maskPassport($candidate->passport_number),
             $candidate->preferred_destination,
             $candidate->preferred_level,
             $candidate->preferred_subject,

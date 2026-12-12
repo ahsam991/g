@@ -86,7 +86,7 @@
                 <div class="max-w-xs">
                     <x-input-label for="status" value="Pipeline Status" class="text-xs font-semibold text-slate-700" />
                     <select id="status" name="status" class="mt-1.5 block w-full rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 text-xs font-medium text-slate-700 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
-                        @foreach(App\Models\Lead::STATUSES as $s)
+                        @foreach(array_merge(App\Models\Lead::MANUAL_STATUSES, ($lead->status ?? null) === 'converted' ? ['converted'] : []) as $s)
                             <option value="{{ $s }}" @selected(old('status', $lead->status) === $s)>{{ ucfirst($s) }}</option>
                         @endforeach
                     </select>

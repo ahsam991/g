@@ -12,13 +12,27 @@
          x-data="{
             dragging: null,
             hint: '',
+            reasonNeeded: ['rejected', 'withdrawn', 'visa_refused'],
+            submitMove(form, to) {
+                // Statuses that end an application need a written reason, asked for before the form is sent.
+                if (this.reasonNeeded.includes(to)) {
+                    const reason = window.prompt('Reason for this change (required):', '');
+                    if (! reason || ! reason.trim()) {
+                        form.querySelector('select').value = '';
+                        this.hint = 'A reason is needed to make that change, so nothing was changed.';
+                        return;
+                    }
+                    form.querySelector('[name=reason]').value = reason.trim();
+                }
+                form.submit();
+            },
             drop(stage, statuses) {
                 if (! this.dragging) return;
                 const moves = this.dragging.allowed.filter(s => statuses.includes(s));
                 if (moves.length === 1) {
                     const form = document.getElementById('move-' + this.dragging.id);
                     form.querySelector('select').value = moves[0];
-                    form.submit();
+                    this.submitMove(form, moves[0]);
                 } else if (moves.length > 1) {
                     this.hint = 'Several statuses fit ' + stage + '. Pick the exact one with Change status on the card.';
                     document.getElementById('move-' + this.dragging.id)?.querySelector('select')?.focus();
@@ -49,7 +63,8 @@
                                 <form id="move-{{ $application->id }}" method="POST" action="{{ route('applications.transition', $application) }}" class="mt-2">
                                     @csrf
                                     <label for="status-{{ $application->id }}" class="sr-only">Change status for {{ $application->uid }}</label>
-                                    <select id="status-{{ $application->id }}" name="to_status" onchange="this.form.submit()" class="block w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700">
+                                    <input type="hidden" name="reason" value="">
+                                    <select id="status-{{ $application->id }}" name="to_status" @change="if ($el.value) submitMove($el.form, $el.value)" class="block w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700">
                                         <option value="">Change status…</option>
                                         @foreach($card['allowed'] as $next)
                                             <option value="{{ $next }}">{{ App\Models\Application::STATUS_LABELS[$next] ?? $next }}</option>

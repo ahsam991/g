@@ -64,7 +64,22 @@ class TwoFactorSetupController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validate(['password' => ['required', 'current_password']]);
+        $user = $request->user();
+
+        if ($user->isAdmin() && config('auth.require_admin_two_factor')) {
+            return redirect()->route('two-factor.show')
+                ->withErrors(['password' => 'Two-factor authentication is required for administrator accounts and cannot be turned off.']);
+        }
+
+        $request->validate([
+            'password' => ['required', 'current_password'],
+            'code' => ['required', 'string', 'max:64'],
+        ]);
+
+        // Turning it off needs a live code too, so a stolen password alone is not enough.
+        if (! $this->twoFactor->challenge($user, $request->string('code'))) {
+            throw ValidationException::withMessages(['code' => 'That code is not valid.']);
+        }
 
         $request->user()->forceFill([
             'two_factor_secret' => null,

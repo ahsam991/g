@@ -64,10 +64,13 @@ class ReportService
                 ->join('document_types', 'document_types.id', '=', 'candidate_documents.document_type_id')
                 ->selectRaw('document_types.name as label, COUNT(*) as total')->groupBy('label')->orderByDesc('total')->get()
                 ->map(fn ($r) => [$r->label, (int) $r->total])),
-            'revenue-by-month' => $this->table(['Month', 'Payments received'], Payment::query()
-                ->where('paid_on', '>=', now()->subMonths(11)->startOfMonth())
-                ->selectRaw("DATE_FORMAT(paid_on, '%Y-%m') as label, SUM(amount) as total")->groupBy('label')->orderBy('label')->get()
-                ->map(fn ($r) => [$r->label, round((float) $r->total, 2)])),
+            // Grouped by currency: pounds and dollars are never added together.
+            'revenue-by-month' => $this->table(['Month', 'Currency', 'Payments received'], Payment::query()
+                ->join('invoices', 'invoices.id', '=', 'payments.invoice_id')
+                ->where('payments.paid_on', '>=', now()->subMonths(11)->startOfMonth())
+                ->selectRaw("DATE_FORMAT(payments.paid_on, '%Y-%m') as label, invoices.currency as currency, SUM(payments.amount) as total")
+                ->groupBy('label', 'currency')->orderBy('label')->orderBy('currency')->get()
+                ->map(fn ($r) => [$r->label, $r->currency, number_format((float) $r->total, 2, '.', '')])),
             'consultant-conversion' => $this->table(['Consultant', 'Students', 'Applications', 'Enrolled', 'Enrolment %'], User::query()
                 ->whereHas('role', fn ($q) => $q->where('slug', Role::CONSULTANT))->orderBy('name')->get()
                 ->map(function (User $c) {

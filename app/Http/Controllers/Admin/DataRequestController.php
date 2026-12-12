@@ -45,10 +45,10 @@ class DataRequestController extends Controller
         return back()->with('status', 'Request rejected and the reason recorded.');
     }
 
-    public function export(Candidate $candidate, GdprService $gdpr): BinaryFileResponse
+    public function export(Request $request, Candidate $candidate, GdprService $gdpr): BinaryFileResponse
     {
         $this->authorize('gdpr.manage');
 
-        return response()->download($gdpr->exportZip($candidate), 'student-data-'.$candidate->uid.'.zip')->deleteFileAfterSend();
+        return response()->download($gdpr->exportZip($candidate, $request->user()), 'student-data-'.$candidate->uid.'.zip')->deleteFileAfterSend();
     }
 }

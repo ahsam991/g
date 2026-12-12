@@ -80,7 +80,7 @@ class UserManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $target = User::factory()->consultant()->create(['password' => 'OriginalPass123']);
 
-        $this->actingAs($admin)->put("/admin/users/{$target->id}", [
+        $this->confirmed($admin)->put("/admin/users/{$target->id}", [
             'name' => 'Renamed Person',
             'email' => $target->email,
             'role_id' => $target->role_id,
@@ -100,7 +100,7 @@ class UserManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $target = User::factory()->consultant()->create();
 
-        $this->actingAs($admin)->delete("/admin/users/{$target->id}");
+        $this->confirmed($admin)->delete("/admin/users/{$target->id}");
 
         $this->assertSame('suspended', $target->refresh()->status);
 
@@ -111,7 +111,7 @@ class UserManagementTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->delete("/admin/users/{$admin->id}")
+        $this->confirmed($admin)->delete("/admin/users/{$admin->id}")
             ->assertSessionHasErrors('user');
 
         $this->assertSame('active', $admin->refresh()->status);

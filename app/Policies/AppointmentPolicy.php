@@ -18,7 +18,15 @@ class AppointmentPolicy
         return $user->hasPermission('appointments.manage');
     }
 
-    /** Cancel or complete: the consultant on the appointment, the student's consultant, or the student themselves. */
+    /** Completing an appointment is staff-only: a student can book or cancel, never complete. */
+    public function complete(User $user, Appointment $appointment): bool
+    {
+        return ! $user->isStudent()
+            && $user->hasPermission('appointments.manage')
+            && ($appointment->consultant_id === $user->id || $appointment->candidate?->assigned_to === $user->id);
+    }
+
+    /** Cancel: the consultant on the appointment, the student's consultant, or the student themselves. */
     public function update(User $user, Appointment $appointment): bool
     {
         if ($user->isStudent()) {

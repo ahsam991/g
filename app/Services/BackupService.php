@@ -9,7 +9,8 @@ use Throwable;
 
 /**
  * Database backup written in PHP, because shared hosting often blocks exec() and mysqldump.
- * Output: gzip-compressed SQL in storage/app/private/backups, never inside public/.
+ * Output: gzip-compressed SQL, then encrypted with BackupCipher, in storage/app/private/backups.
+ * Never inside public/. The plain gzip is deleted once the encrypted copy is written.
  */
 class BackupService
 {
@@ -21,12 +22,17 @@ class BackupService
 
     public function run(): BackupLog
     {
-        $file = self::DIR.'/db-'.now()->format('Ymd-His').'.sql.gz';
+        // Random suffix so the name cannot be guessed from the date.
+        $file = self::DIR.'/db-'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(6)).'.sql.gz.enc';
+        $plainFile = self::DIR.'/.tmp-'.bin2hex(random_bytes(8)).'.sql.gz';
         $disk = Storage::disk('private');
 
         try {
             $disk->makeDirectory(self::DIR);
-            $handle = gzopen($disk->path($file), 'wb6');
+            $handle = gzopen($disk->path($plainFile), 'wb6');
+            if ($handle === false) {
+                throw new \RuntimeException('Could not open the backup file for writing.');
+            }
             $tables = collect(DB::select('SHOW TABLES'))->map(fn ($row) => array_values((array) $row)[0]);
 
             gzwrite($handle, '-- Global Consultancy CRM backup '.now()->toIso8601String()."\nSET FOREIGN_KEY_CHECKS=0;\nSET NAMES utf8mb4;\n\n");
@@ -44,7 +50,11 @@ class BackupService
                 gzwrite($handle, "\n");
             }
             gzwrite($handle, "SET FOREIGN_KEY_CHECKS=1;\n");
-            gzclose($handle);
+            if (gzclose($handle) === false) {
+                throw new \RuntimeException('The backup file could not be closed cleanly.');
+            }
+
+            (new BackupCipher)->encryptFile($disk->path($plainFile), $disk->path($file));
 
             $log = BackupLog::create(['file' => $file, 'size_bytes' => $disk->size($file), 'tables' => $tables->count(), 'status' => 'ok']);
         } catch (Throwable $e) {
@@ -53,6 +63,8 @@ class BackupService
             }
             $disk->delete($file);
             $log = BackupLog::create(['file' => $file, 'status' => 'failed', 'error' => substr($e->getMessage(), 0, 500)]);
+        } finally {
+            $disk->delete($plainFile);
         }
 
         $this->prune();

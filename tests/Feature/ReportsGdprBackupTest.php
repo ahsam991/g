@@ -9,6 +9,7 @@ use App\Models\DataRequest;
 use App\Models\DocumentType;
 use App\Models\Invoice;
 use App\Models\User;
+use App\Services\BackupCipher;
 use App\Services\BackupService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,7 +98,7 @@ class ReportsGdprBackupTest extends TestCase
         $request = DataRequest::sole();
 
         $this->actingAs($this->consultant)->post(route('admin.data-requests.approve', $request))->assertForbidden();
-        $this->actingAs($this->admin)->post(route('admin.data-requests.approve', $request))->assertRedirect();
+        $this->confirmed($this->admin)->post(route('admin.data-requests.approve', $request))->assertRedirect();
 
         $candidate->refresh();
         $this->assertSame('Erased', $candidate->first_name);
@@ -116,7 +117,7 @@ class ReportsGdprBackupTest extends TestCase
         $candidate->update(['assigned_to' => $this->consultant->id]);
 
         $this->actingAs($this->consultant)->get(route('candidates.gdpr-export', $candidate))->assertForbidden();
-        $this->actingAs($this->admin)->get(route('candidates.gdpr-export', $candidate))->assertOk();
+        $this->confirmed($this->admin)->get(route('candidates.gdpr-export', $candidate))->assertOk();
     }
 
     // Backups ----------------------------------------------------------------------
@@ -128,7 +129,7 @@ class ReportsGdprBackupTest extends TestCase
         $log = BackupLog::sole();
         $this->assertSame('ok', $log->status);
         Storage::disk('private')->assertExists($log->file);
-        $sql = gzdecode(Storage::disk('private')->get($log->file));
+        $sql = $this->decryptedBackupSql($log->file);
         $this->assertStringContainsString('CREATE TABLE `users`', $sql);
         $this->assertStringContainsString('INSERT INTO `users`', $sql);
         $this->assertGreaterThan(20, $log->tables);
@@ -156,6 +157,20 @@ class ReportsGdprBackupTest extends TestCase
         $this->actingAs($this->consultant)->get(route('admin.backups.index'))->assertForbidden();
         $this->actingAs($this->consultant)->get(route('admin.backups.download', $log))->assertForbidden();
         $this->actingAs($this->admin)->get(route('admin.backups.index'))->assertOk();
-        $this->actingAs($this->admin)->get(route('admin.backups.download', $log))->assertOk();
+        $this->confirmed($this->admin)->get(route('admin.backups.download', $log))->assertOk();
+    }
+
+    /** Decrypts a stored backup and returns its SQL text, for content checks. */
+    private function decryptedBackupSql(string $file): string
+    {
+        $encrypted = Storage::disk('private')->path($file);
+        $dir = storage_path('framework/testing');
+        @mkdir($dir, 0775, true);
+        $gz = $dir.'/backup-check-'.bin2hex(random_bytes(4)).'.sql.gz';
+        app(BackupCipher::class)->decryptFile($encrypted, $gz);
+        $sql = gzdecode(file_get_contents($gz));
+        @unlink($gz);
+
+        return $sql;
     }
 }

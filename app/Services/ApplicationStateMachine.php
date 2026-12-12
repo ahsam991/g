@@ -27,8 +27,7 @@ class ApplicationStateMachine
         'visa_preparation' => ['visa_applied', 'withdrawn'],
         'visa_applied' => ['visa_approved', 'visa_refused', 'withdrawn'],
         'visa_approved' => ['enrolled'],
-        'enrolled' => ['closed'],
-        // Terminals have no further transitions (closed, rejected, withdrawn, visa_refused)
+        // Terminals have no further transitions (enrolled, rejected, withdrawn, visa_refused)
     ];
 
     // Consultants: no CLOSED, no reversal, subset of forward transitions only

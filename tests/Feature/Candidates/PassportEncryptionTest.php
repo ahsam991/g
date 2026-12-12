@@ -30,9 +30,11 @@ class PassportEncryptionTest extends TestCase
 
         $this->actingAs($admin)->get('/candidates?search=BX1234567')->assertOk()->assertSee('Passportholder');
 
+        // A passport already on file is a hard block, not a soft duplicate warning.
         $this->actingAs($admin)->post('/candidates', [
             'first_name' => 'Other', 'last_name' => 'Person', 'email' => 'other@example.com', 'passport_number' => 'bx1234567',
-        ])->assertSessionHas('duplicates');
+        ])->assertSessionHasErrors('passport_number');
+        $this->assertDatabaseMissing('candidates', ['email' => 'other@example.com']);
     }
 
     public function test_the_student_page_shows_only_the_last_four_characters(): void

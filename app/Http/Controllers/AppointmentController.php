@@ -84,8 +84,7 @@ class AppointmentController extends Controller
 
     public function complete(Request $request, Appointment $appointment): RedirectResponse
     {
-        $this->authorize('update', $appointment);
-        abort_if($request->user()->isStudent(), 403);
+        $this->authorize('complete', $appointment);
         abort_unless($appointment->status === 'booked', 422, 'Only booked appointments can be completed.');
 
         $appointment->update(['status' => 'completed']);

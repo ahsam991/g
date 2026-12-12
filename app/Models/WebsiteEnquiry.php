@@ -12,5 +12,6 @@ class WebsiteEnquiry extends Model
     protected $fillable = [
         'type', 'name', 'email', 'phone', 'country', 'subject', 'level',
         'message', 'preferred_date', 'status', 'source', 'ip_address', 'lead_id',
+        'privacy_accepted_at', 'privacy_policy_version',
     ];
 }

@@ -64,6 +64,10 @@ class CandidateController extends Controller
     {
         $data = $request->validated();
 
+        if ($blocked = $this->passportTaken($data, null)) {
+            return $blocked;
+        }
+
         // Warn once, then let a confirmed submission through.
         $duplicates = $this->duplicates->for($data);
 
@@ -140,6 +144,20 @@ class CandidateController extends Controller
     {
         $data = $request->validated();
 
+        if ($blocked = $this->passportTaken($data, $candidate)) {
+            return $blocked;
+        }
+
+        // Same duplicate check as create, ignoring this student's own record.
+        $duplicates = $this->duplicates->for($data, $candidate->id);
+
+        if ($duplicates->isNotEmpty() && ! $request->boolean('confirm_duplicate')) {
+            return back()
+                ->withInput()
+                ->with('duplicates', $duplicates)
+                ->withErrors(['email' => 'These details match another student. Review the matches, then save again to confirm.']);
+        }
+
         // Reassignment goes through the service so history is written.
         $newConsultant = $data['assigned_to'] ?? null;
         unset($data['assigned_to']);
@@ -193,6 +211,7 @@ class CandidateController extends Controller
             'role_id' => $studentRole->id,
             'candidate_id' => $candidate->id,
             'status' => 'active',
+            'must_change_password' => true,
             'email_verified_at' => now(),
         ]);
 
@@ -213,10 +232,28 @@ class CandidateController extends Controller
         $user = User::where('candidate_id', $candidate->id)->firstOrFail();
         $user->update([
             'password' => Hash::make($request->input('password')),
-            'force_password_change' => true,
+            'must_change_password' => true,
         ]);
 
         return back()->with('status', 'Portal password reset. The student must change it on next login.');
+    }
+
+    /** A passport belongs to one student, so a clash is a hard stop, not a warning. */
+    private function passportTaken(array $data, ?Candidate $self): ?RedirectResponse
+    {
+        $number = $data['passport_number'] ?? null;
+        if (! $number) {
+            return null;
+        }
+
+        $taken = Candidate::withTrashed()
+            ->where('passport_hash', Candidate::passportHash($number))
+            ->when($self, fn ($q) => $q->whereKeyNot($self->id))
+            ->exists();
+
+        return $taken
+            ? back()->withInput()->withErrors(['passport_number' => 'Another student already has this passport number.'])
+            : null;
     }
 
     /** @return Collection<int, User> */

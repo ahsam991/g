@@ -36,6 +36,18 @@
                 <x-input-error :messages="$errors->get('university_id')" class="mt-1.5" />
             </div>
 
+            <div>
+                <x-input-label for="course_id" value="Course (optional)" class="text-xs font-semibold text-slate-700" />
+                <select id="course_id" name="course_id" class="mt-1.5 block w-full rounded-xl border border-slate-200/80 bg-white/95 px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:border-blue focus:ring-2 focus:ring-blue/20">
+                    <option value="">No specific course yet</option>
+                    @foreach($courses as $course)
+                        <option value="{{ $course->id }}" data-university="{{ $course->university_id }}" {{ old('course_id') == $course->id ? 'selected' : '' }}>{{ $course->name }}</option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-[11px] text-slate-500">Shows the course's required documents on the application.</p>
+                <x-input-error :messages="$errors->get('course_id')" class="mt-1.5" />
+            </div>
+
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="intake_month" value="Target Intake Month" class="text-xs font-semibold text-slate-700" />

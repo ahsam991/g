@@ -18,6 +18,12 @@ abstract class TestCase extends BaseTestCase
      * Asserts the user is refused access to the URL. This is the IDOR guard
      * used across the suite: a 403 or 404 is a pass, a 200 is a failure.
      */
+    /** Signs the user in with a fresh password confirmation, for routes behind password.confirm. */
+    protected function confirmed(User $user): static
+    {
+        return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
+    }
+
     protected function assertForbiddenFor(User $user, string $url, string $method = 'get'): void
     {
         $response = $this->actingAs($user)->{$method}($url);

@@ -23,6 +23,7 @@ class EnquiryRequest extends FormRequest
             'subject' => ['nullable', 'string', 'max:120'],
             'level' => ['nullable', 'string', 'max:60'],
             'message' => ['nullable', 'string', 'max:3000'],
+            'privacy' => ['accepted'],
             'preferred_date' => ['nullable', 'string', 'max:40'],
             // Honeypot: a real person leaves this hidden field empty.
             'website' => ['prohibited'],
@@ -31,6 +32,9 @@ class EnquiryRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['website.prohibited' => 'Submission rejected.'];
+        return [
+            'website.prohibited' => 'Submission rejected.',
+            'privacy.accepted' => 'Please accept the privacy notice to send your enquiry.',
+        ];
     }
 }

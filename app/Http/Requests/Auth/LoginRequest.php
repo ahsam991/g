@@ -87,6 +87,7 @@ class LoginRequest extends FormRequest
 
             $this->session()->put('two_factor_user_id', $authenticated->id);
             $this->session()->put('two_factor_remember', $this->boolean('remember'));
+            $this->session()->put('two_factor_expires_at', now()->addSeconds(config('auth.two_factor_challenge_ttl'))->timestamp);
 
             $this->recordAttempt($authenticated, false, 'awaiting-2fa');
 

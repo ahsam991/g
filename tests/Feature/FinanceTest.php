@@ -129,23 +129,65 @@ class FinanceTest extends TestCase
         $student = User::factory()->student()->create(['candidate_id' => $this->candidate->id]);
         $otherStudent = User::factory()->student()->create(['candidate_id' => Candidate::factory()->create()->id]);
 
-        $response = $this->actingAs($student)->get(route('finance.invoices.pdf', $invoice));
+        $response = $this->actingAs($student)->get(route('portal.invoices.pdf', $invoice));
         $response->assertOk();
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
 
-        $this->actingAs($otherStudent)->get(route('finance.invoices.pdf', $invoice))->assertForbidden();
+        // Another student's invoice is simply not found, and the staff finance screens stay closed to students.
+        $this->actingAs($otherStudent)->get(route('portal.invoices.pdf', $invoice))->assertNotFound();
+        $this->actingAs($student)->get(route('finance.invoices.pdf', $invoice))->assertForbidden();
         $this->actingAs($this->consultant)->get(route('finance.invoices.pdf', $invoice))->assertForbidden();
         $this->actingAs($student)->get(route('portal.invoices'))->assertOk()->assertSee($invoice->number);
     }
 
     // Payroll ----------------------------------------------------------------------
 
+    public function test_commission_approved_after_the_pay_month_is_carried_to_a_later_payslip(): void
+    {
+        $this->recordCommission(2000);
+        $this->actingAs($this->admin)->post(route('finance.commissions.approve', Commission::sole()))->assertRedirect();
+
+        // An earlier month: the commission was approved after it ended, so it is not on that payslip.
+        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => '2020-01'])->assertRedirect();
+        $earlier = SalaryLog::where('period', '2020-01')->first();
+        $this->assertTrue($earlier === null || $earlier->commission_total === '0.00');
+        $this->assertNull(Commission::sole()->fresh()->salary_log_id);
+    }
+
+    public function test_deductions_cannot_make_the_net_pay_negative(): void
+    {
+        $this->recordCommission(2000);
+        $this->actingAs($this->admin)->post(route('finance.commissions.approve', Commission::sole()))->assertRedirect();
+        $period = now()->format('Y-m');
+        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => $period])->assertRedirect();
+        $log = SalaryLog::sole();
+
+        $this->actingAs($this->admin)->put(route('finance.payroll.update', $log), ['deductions' => 999999])
+            ->assertSessionHasErrors();
+        $this->assertSame('0.00', $log->fresh()->deductions);
+        $this->assertSame('2100.00', $log->fresh()->net);
+    }
+
+    public function test_commission_in_another_currency_is_kept_out_of_payroll(): void
+    {
+        $this->recordCommission(2000);
+        $commission = Commission::sole();
+        $commission->update(['currency' => 'USD', 'status' => 'approved', 'approved_at' => now()]);
+
+        $period = now()->format('Y-m');
+        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => $period])->assertRedirect();
+
+        $this->assertNull($commission->fresh()->salary_log_id);
+    }
+
     public function test_payroll_adds_approved_commission_and_locks_once_paid(): void
     {
         $this->recordCommission(2000);
         $this->actingAs($this->admin)->post(route('finance.commissions.approve', Commission::sole()))->assertRedirect();
 
-        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => '2026-10'])->assertRedirect();
+        // Approved today, so it belongs to this month's payroll.
+        $period = now()->format('Y-m');
+        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => $period])->assertRedirect();
         $log = SalaryLog::sole();
         $this->assertSame('300.00', $log->commission_total);
         $this->assertSame('2100.00', $log->net);
@@ -160,13 +202,13 @@ class FinanceTest extends TestCase
         $this->assertSame('2000.00', $log->fresh()->net);
 
         // Running the month again creates nothing new.
-        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => '2026-10']);
+        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => $period]);
         $this->assertDatabaseCount('salary_logs', 1);
     }
 
     public function test_a_consultant_sees_only_their_own_payslip(): void
     {
-        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => '2026-10']);
+        $this->actingAs($this->admin)->post(route('finance.payroll.generate'), ['period' => now()->format('Y-m')]);
         $log = SalaryLog::sole();
         $other = User::factory()->consultant()->create();
 

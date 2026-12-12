@@ -59,11 +59,6 @@
                         <button type="submit" class="h-14 flex-1 rounded-2xl bg-teal text-base font-semibold text-white shadow-lg shadow-teal/25 transition hover:bg-teal-deep focus:outline-none focus-visible:ring-4 focus-visible:ring-teal/30">
                             Login
                         </button>
-                        @if (Route::has('register'))
-                            <a href="{{ route('register') }}" class="inline-flex h-14 flex-1 items-center justify-center rounded-2xl border-[1.5px] border-teal bg-white text-base font-semibold text-teal transition hover:bg-teal hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-teal/30">
-                                Create account
-                            </a>
-                        @endif
                     </div>
                 </form>
             </div>

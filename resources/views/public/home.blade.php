@@ -123,24 +123,15 @@
             </div>
 
             <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5 stagger">
-                @php
-                    $destCards = [
-                        ['name' => 'UK', 'flag' => '🇬🇧', 'desc' => 'World-class universities and global opportunities', 'gradient' => 'from-blue/10 to-indigo-100'],
-                        ['name' => 'USA', 'flag' => '🇺🇸', 'desc' => 'Innovative programs and diverse career paths', 'gradient' => 'from-red-50 to-blue-50'],
-                        ['name' => 'Canada', 'flag' => '🇨🇦', 'desc' => 'High-quality education and post-study work options', 'gradient' => 'from-red-50 to-white'],
-                        ['name' => 'Australia', 'flag' => '🇦🇺', 'desc' => 'Vibrant lifestyle and excellent study options', 'gradient' => 'from-yellow-50 to-green-50'],
-                        ['name' => 'Europe', 'flag' => '🇪🇺', 'desc' => 'Diverse cultures and affordable study programmes', 'gradient' => 'from-blue-50 to-indigo-50'],
-                    ];
-                @endphp
-                @foreach($destCards as $dest)
+                @foreach($destinations->take(5) as $dest)
                     <a href="{{ route('destinations') }}" class="reveal group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
-                        <div class="relative flex h-36 items-center justify-center bg-gradient-to-br {{ $dest['gradient'] }} sm:h-44">
-                            <span class="text-6xl transition-transform duration-300 group-hover:scale-110">{{ $dest['flag'] }}</span>
+                        <div class="relative flex h-36 items-center justify-center bg-gradient-to-br {{ $dest->gradient_classes ?: 'from-blue/10 to-indigo-100' }} sm:h-44">
+                            <span class="text-6xl transition-transform duration-300 group-hover:scale-110">{{ $dest->flag }}</span>
                         </div>
                         <div class="p-4">
                             <p class="text-xs text-muted">Study in</p>
-                            <h3 class="font-display text-lg font-bold text-navy">{{ $dest['name'] }}</h3>
-                            <p class="mt-1 text-xs leading-relaxed text-muted">{{ $dest['desc'] }}</p>
+                            <h3 class="font-display text-lg font-bold text-navy">{{ $dest->name }}</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-muted">{{ $dest->short_description }}</p>
                             <span class="mt-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-blue transition-all group-hover:bg-blue group-hover:text-white group-hover:border-blue">
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                             </span>
@@ -168,7 +159,7 @@
                         '100% FREE counselling and application processing',
                         'Visa guidance and compliance assistance',
                         'Accommodation and pre-departure support',
-                        'Partner universities in 15+ countries',
+                        'Partner universities across all our destinations',
                     ] as $benefit)
                         <li class="flex items-center gap-3">
                             <svg class="h-5 w-5 shrink-0 text-blue" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
@@ -243,14 +234,14 @@
     </section>
 
     {{-- ===== STATS BAR ===== --}}
-    <section class="bg-gradient-to-r from-blue to-blue-bright py-8 sm:py-10" x-data="counterStrip()" x-intersect.once="start()">
+    <section class="bg-gradient-to-r from-blue to-blue-bright py-8 sm:py-10" x-data="counterStrip({ students: {{ (int) $stats['students'] }}, universities: {{ (int) $stats['universities'] }}, destinations: {{ (int) $stats['destinations'] }}, rate: {{ (int) ($stats['success_rate'] ?? 0) }} })" x-intersect.once="start()">
         <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 sm:grid-cols-4 sm:px-8">
-            @foreach([
-                ['students', 1000, 'Students Guided', 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z'],
-                ['universities', 50, 'Partner Universities', 'M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z'],
-                ['destinations', 15, 'Study Destinations', 'M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418'],
-                ['rate', 95, 'Success Rate', 'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z'],
-            ] as $stat)
+            @foreach(collect([
+                ['students', $stats['students'], 'Students Guided', 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z'],
+                ['universities', $stats['universities'], 'Partner Universities', 'M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z'],
+                ['destinations', $stats['destinations'], 'Study Destinations', 'M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418'],
+                ['rate', $stats['success_rate'], 'Success Rate', 'M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z'],
+            ])->filter(fn ($s) => $s[1] !== null) as $stat)
                 <div class="flex items-center gap-3 text-white">
                     <svg class="h-6 w-6 shrink-0 text-white/70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $stat[3] }}"/></svg>
                     <div>

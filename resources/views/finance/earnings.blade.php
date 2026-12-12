@@ -5,10 +5,22 @@
         @foreach(['pending' => 'Pending approval', 'approved' => 'Approved, not yet paid', 'paid' => 'Paid'] as $key => $label)
             <div class="apple-card p-5">
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">{{ $label }}</p>
-                <p class="mt-2 font-display text-3xl text-slate-900">{{ number_format($totals[$key], 2) }}</p>
+                <p class="mt-2 font-display text-3xl text-slate-900">{{ $payCurrency }} {{ number_format($totals[$key], 2) }}</p>
             </div>
         @endforeach
     </div>
+
+    @if($otherCurrencies->isNotEmpty())
+        <div class="apple-card mb-6 p-5">
+            <p class="text-sm font-semibold text-slate-900">Commission in other currencies</p>
+            <p class="mt-1 text-xs text-slate-600">These are not included in the totals above or in payslips. Payroll pays in {{ $payCurrency }}.</p>
+            <ul class="mt-3 divide-y divide-slate-100 text-sm">
+                @foreach($otherCurrencies as $row)
+                    <li class="flex justify-between py-2"><span>{{ $row->currency }} · {{ ucfirst($row->status) }}</span><span class="font-semibold">{{ $row->currency }} {{ number_format((float) $row->total, 2) }}</span></li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="apple-card p-6" aria-labelledby="lines-heading">

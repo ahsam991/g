@@ -17,6 +17,9 @@ class Lead extends Model
 
     public const STATUSES = ['new', 'contacted', 'qualified', 'converted', 'lost'];
 
+    /** Statuses a person can pick by hand. 'converted' is set only by conversion itself. */
+    public const MANUAL_STATUSES = ['new', 'contacted', 'qualified', 'lost'];
+
     protected $fillable = [
         'uid', 'first_name', 'last_name', 'email', 'phone', 'country',
         'preferred_destination', 'preferred_level', 'preferred_subject', 'notes',

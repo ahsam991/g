@@ -36,6 +36,14 @@ class EnsureAccountIsUsable
                 ->with('status', 'Please choose a new password before continuing.');
         }
 
+        if ($user->isAdmin()
+            && config('auth.require_admin_two_factor')
+            && ! $user->hasTwoFactorEnabled()
+            && ! $request->routeIs('two-factor.*', 'password.*', 'logout', 'profile.*')) {
+            return redirect()->route('two-factor.show')
+                ->with('status', 'Set up two-factor authentication to continue. It is required for administrator accounts.');
+        }
+
         return $next($request);
     }
 }

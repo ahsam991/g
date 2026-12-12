@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\CandidateExport;
 use App\Imports\CandidateImport;
 use App\Models\Candidate;
+use App\Services\AuditTrail;
 use App\Services\CandidateAssigner;
 use App\Services\DuplicateFinder;
 use App\Services\ProfileCompleteness;
@@ -17,6 +18,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CandidateImportController extends Controller
 {
+    public function __construct(private readonly AuditTrail $audit) {}
+
     public function show(): View
     {
         $this->authorize('import', Candidate::class);
@@ -51,7 +54,10 @@ class CandidateImportController extends Controller
 
     public function export(Request $request): BinaryFileResponse
     {
-        $this->authorize('import', Candidate::class);
+        $this->authorize('export', Candidate::class);
+
+        // Full passport numbers are admin-only and must be asked for explicitly. Every export is logged.
+        $unmask = $request->boolean('unmask_passport') && $request->user()->isAdmin();
 
         $query = Candidate::query()
             ->visibleTo($request->user())
@@ -62,6 +68,14 @@ class CandidateImportController extends Controller
 
         $filename = 'students-'.now()->format('Y-m-d').'.xlsx';
 
-        return Excel::download(new CandidateExport($query), $filename);
+        $rows = (clone $query)->count();
+
+        $this->audit->record('candidates.exported', null, [
+            'rows' => $rows,
+            'filters' => $request->only(['q', 'status', 'archived']),
+            'passport_unmasked' => $unmask,
+        ]);
+
+        return Excel::download(new CandidateExport($query, $unmask), $filename);
     }
 }

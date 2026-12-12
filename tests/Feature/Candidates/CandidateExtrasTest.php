@@ -67,9 +67,9 @@ class CandidateExtrasTest extends TestCase
         $this->actingAs($student)->post("/candidates/{$candidate->id}/fields", ['label' => 'Mine'])
             ->assertForbidden();
 
+        // The staff record screen is closed to students altogether, so the staff note never reaches them.
         $this->actingAs($student)->get("/candidates/{$candidate->id}")
-            ->assertOk()
-            ->assertDontSee('Staff only note');
+            ->assertForbidden();
     }
 
     public function test_any_normal_file_can_be_uploaded_and_is_stored_privately(): void

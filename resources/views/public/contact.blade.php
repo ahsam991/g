@@ -54,6 +54,14 @@
                         <textarea id="message" name="message" rows="4" class="mt-1 block w-full rounded-xl border-line focus:border-orange focus:ring-orange">{{ old('message') }}</textarea>
                     </div>
 
+                    <div class="mt-5 flex items-start gap-3">
+                        <input id="privacy" name="privacy" type="checkbox" value="1" required class="mt-1 rounded border-line text-navy focus:ring-orange" {{ old('privacy') ? 'checked' : '' }}>
+                        <label for="privacy" class="text-sm text-slate-600">
+                            I have read the <a href="{{ route('privacy') }}" class="font-semibold text-navy underline">privacy notice</a> and agree that Global Consultancy Education may use my details to answer this enquiry.
+                        </label>
+                    </div>
+                    <x-input-error :messages="$errors->get('privacy')" class="mt-2" />
+
                     <button class="mt-6 rounded-full bg-navy px-8 py-3.5 font-semibold text-white transition-transform hover:bg-navy-700 active:scale-[.98]">Send enquiry</button>
                 </form>
             </div>

@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Exceptions\LeadAlreadyConverted;
 use App\Models\Candidate;
+use App\Models\GdprConsent;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\User;
@@ -22,6 +24,13 @@ class LeadConverter
     public function convert(Lead $lead, User $actor): Candidate
     {
         return DB::transaction(function () use ($lead, $actor) {
+            // Lock the lead row, then check again: two requests converting at once must not both create a student.
+            $lead = Lead::whereKey($lead->id)->lockForUpdate()->firstOrFail();
+
+            if ($lead->candidate_id !== null || $lead->status === 'converted') {
+                throw new LeadAlreadyConverted('This lead has already been converted.');
+            }
+
             $candidate = Candidate::create([
                 'uid' => $this->uid->next('candidate'),
                 'first_name' => $lead->first_name,
@@ -50,9 +59,21 @@ class LeadConverter
                 'converted_at' => now(),
             ]);
 
-            // Link enquiry to lead if exists
+            // Link enquiry to lead if exists, and carry over the privacy notice acceptance it recorded.
             if ($lead->enquiry_id && $lead->enquiry) {
-                $lead->enquiry->update(['lead_id' => $lead->id]);
+                $enquiry = $lead->enquiry;
+                $enquiry->update(['lead_id' => $lead->id]);
+
+                if ($enquiry->privacy_accepted_at) {
+                    GdprConsent::create([
+                        'candidate_id' => $candidate->id,
+                        'consent_type' => 'privacy_notice',
+                        'given' => true,
+                        'policy_version' => $enquiry->privacy_policy_version,
+                        'ip_address' => $enquiry->ip_address,
+                        'given_at' => $enquiry->privacy_accepted_at,
+                    ]);
+                }
             }
 
             LeadActivity::create([

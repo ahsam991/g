@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\LeadAlreadyConverted;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadSource;
@@ -120,8 +121,13 @@ class LeadController extends Controller
             'preferred_subject' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:2000',
             'lead_source_id' => 'nullable|exists:lead_sources,id',
-            'status' => 'nullable|in:'.implode(',', Lead::STATUSES),
+            'status' => 'nullable|in:'.implode(',', Lead::MANUAL_STATUSES),
         ]);
+
+        // A converted lead keeps its status: it is now a student, and the status no longer moves.
+        if ($lead->status === 'converted') {
+            unset($validated['status']);
+        }
 
         $oldStatus = $lead->status;
         $lead->update($validated);
@@ -166,7 +172,11 @@ class LeadController extends Controller
     {
         $this->authorize('convert', $lead);
 
-        $candidate = $converter->convert($lead, request()->user());
+        try {
+            $candidate = $converter->convert($lead, request()->user());
+        } catch (LeadAlreadyConverted) {
+            return back()->withErrors(['lead' => 'This lead has already been converted.']);
+        }
 
         return redirect()->route('candidates.show', $candidate)
             ->with('status', "Lead converted to student {$candidate->uid}.");

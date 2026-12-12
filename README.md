@@ -106,7 +106,7 @@ php artisan test          # 266 tests
 
 Requires PHP 8.3 (select it in hPanel).
 
-**No SSH (File Manager and phpMyAdmin only):** run `bash scripts/make-hostinger-package.sh`, then follow `docs/DEPLOY-HOSTINGER-NO-SSH.md`. The script builds `deploy/hostinger_upload_final.zip`, which includes `vendor/`, the built assets, a root `.htaccess` that keeps `.env` and the source code out of reach, and a `.env` with a new app key. It also copies the database file `hostinger_upload_final.sql` and the optional `hostinger_test_accounts.sql`. All of these hold secrets and stay out of git.
+**No SSH (File Manager and phpMyAdmin only):** run `bash scripts/make-hostinger-package.sh`, then follow `docs/DEPLOY-HOSTINGER-NO-SSH.md`. The script builds `deploy/hostinger_upload_final.zip`, which includes `vendor/`, the built assets, a root `.htaccess` that keeps `.env` and the source code out of reach, and a `.env` with a new app key. Run `bash scripts/make-hostinger-sql.sh` first to generate the database file `deploy/hostinger_upload_final.sql`; the package script refuses to build without it. The production database holds only the admin account, never test or demo accounts. All of these files hold secrets and stay out of git.
 
 **With SSH:** see `docs/HOSTING-HOSTINGER.md`. Point the document root at `public/`, run `composer install --no-dev --optimize-autoloader`, then migrate and seed.
 

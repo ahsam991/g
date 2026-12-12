@@ -11,7 +11,10 @@ class EnquiryController extends Controller
 {
     public function store(EnquiryRequest $request, LeadCreator $leadCreator): RedirectResponse
     {
-        $data = $request->safe()->except('website');
+        $data = $request->safe()->except(['website', 'privacy']);
+        // Consent is recorded as evidence: when it was given, which notice version, and from where.
+        $data['privacy_accepted_at'] = now();
+        $data['privacy_policy_version'] = config('app.privacy_policy_version');
         $data['type'] ??= 'contact';
         $data['email'] = strtolower(trim($data['email']));
         $data['source'] = 'Website';

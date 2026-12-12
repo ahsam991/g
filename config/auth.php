@@ -5,6 +5,18 @@ use App\Models\User;
 return [
 
     /*
+    | Admins must enrol in two-factor authentication before using the CRM.
+    | Defaults on in production; off locally so the test suite and demo logins stay simple.
+    */
+    'require_admin_two_factor' => (bool) env('REQUIRE_ADMIN_TWO_FACTOR', env('APP_ENV') === 'production'),
+
+    /* Seconds a password-verified sign-in may wait for its second factor. */
+    'two_factor_challenge_ttl' => 300,
+
+    /* Wrong codes allowed per pending sign-in before it is cancelled. */
+    'two_factor_max_attempts' => 5,
+
+    /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------

@@ -27,7 +27,7 @@ class PortalPrivacyController extends Controller
         $candidate = $request->user()->candidate;
         abort_if($candidate === null, 404);
 
-        return response()->download($gdpr->exportZip($candidate), 'my-data-'.$candidate->uid.'.zip')->deleteFileAfterSend();
+        return response()->download($gdpr->exportZip($candidate, $request->user()), 'my-data-'.$candidate->uid.'.zip')->deleteFileAfterSend();
     }
 
     public function requestErasure(Request $request): RedirectResponse

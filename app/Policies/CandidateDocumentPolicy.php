@@ -47,17 +47,20 @@ class CandidateDocumentPolicy
 
     public function verify(User $user, CandidateDocument $document): bool
     {
-        return $user->hasPermission('documents.verify');
+        return $user->hasPermission('documents.verify')
+            && $this->canAccessCandidate($user, $document->candidate);
     }
 
     public function reject(User $user, CandidateDocument $document): bool
     {
-        return $user->hasPermission('documents.verify');
+        return $user->hasPermission('documents.verify')
+            && $this->canAccessCandidate($user, $document->candidate);
     }
 
+    /** Reversing a rejection is admin-only. */
     public function reverseRejection(User $user, CandidateDocument $document): bool
     {
-        return $user->hasPermission('documents.reverse');
+        return $user->isAdmin() && $this->canAccessCandidate($user, $document->candidate);
     }
 
     public function request(User $user): bool
@@ -85,7 +88,7 @@ class CandidateDocumentPolicy
         }
 
         if ($user->isStudent()) {
-            return $candidate->user_id === $user->id;
+            return $user->ownsCandidate($candidate);
         }
 
         return false;

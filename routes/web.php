@@ -72,6 +72,10 @@ Route::get('/dashboard', DashboardController::class)
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    // Notification bell (staff and students)
+    Route::get('notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -80,7 +84,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/avatars/{user}', [AvatarController::class, 'show'])->name('avatars.show');
 });
 
-Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
+// Staff-only CRM. The role check stops a student reaching any staff screen,
+// even one whose policy would otherwise let them through for their own record.
+Route::middleware(['auth', 'verified', 'noindex', 'role:admin,consultant'])->group(function () {
     // Leads
     Route::resource('leads', LeadController::class)->except(['destroy']);
     Route::post('leads/{lead}/activity', [LeadController::class, 'addActivity'])->name('leads.activity');
@@ -142,16 +148,12 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('reports/{report}.{format}', [ReportController::class, 'export'])->where(['report' => '[a-z-]+', 'format' => 'csv|xlsx'])->name('reports.export');
     Route::get('admin/data-requests', [DataRequestController::class, 'index'])->name('admin.data-requests.index');
-    Route::post('admin/data-requests/{dataRequest}/approve', [DataRequestController::class, 'approve'])->name('admin.data-requests.approve');
+    Route::post('admin/data-requests/{dataRequest}/approve', [DataRequestController::class, 'approve'])->middleware(['permission:gdpr.manage', 'password.confirm'])->name('admin.data-requests.approve');
     Route::post('admin/data-requests/{dataRequest}/reject', [DataRequestController::class, 'reject'])->name('admin.data-requests.reject');
-    Route::get('candidates/{candidate}/gdpr-export', [DataRequestController::class, 'export'])->name('candidates.gdpr-export');
+    Route::get('candidates/{candidate}/gdpr-export', [DataRequestController::class, 'export'])->middleware(['permission:gdpr.manage', 'password.confirm'])->name('candidates.gdpr-export');
     Route::get('admin/backups', [BackupController::class, 'index'])->name('admin.backups.index');
-    Route::post('admin/backups', [BackupController::class, 'store'])->name('admin.backups.store');
-    Route::get('admin/backups/{backup}', [BackupController::class, 'download'])->name('admin.backups.download');
-
-    // Notification bell (staff and students)
-    Route::get('notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
-    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('admin/backups', [BackupController::class, 'store'])->middleware(['permission:backup.manage', 'password.confirm'])->name('admin.backups.store');
+    Route::get('admin/backups/{backup}', [BackupController::class, 'download'])->middleware(['permission:backup.manage', 'password.confirm'])->name('admin.backups.download');
 
     // Extra fields and attachments added by staff
     Route::post('candidates/{candidate}/fields', [CandidateExtrasController::class, 'storeField'])->name('candidates.fields.store');
@@ -191,10 +193,15 @@ Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
 // Every signed-in area stays out of search engines.
 Route::middleware(['auth', 'verified', 'noindex', 'permission:users.manage'])
     ->prefix('admin')->name('admin.')->group(function () {
-        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('users', UserController::class)->except(['show', 'update', 'destroy']);
+        // Changing a user's role, details or status, or removing them, needs the admin to confirm their password.
+        Route::middleware('password.confirm')->group(function () {
+            Route::match(['put', 'patch'], 'users/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+            Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+        });
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
         Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
-        Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
         Route::resource('branches', BranchController::class)->except(['show', 'destroy']);
     });
 
@@ -260,6 +267,7 @@ Route::middleware(['auth', 'verified', 'noindex', 'role:student'])
         Route::post('appointments', [PortalAppointmentController::class, 'store'])->name('appointments.store');
         Route::post('appointments/{appointment}/cancel', [PortalAppointmentController::class, 'cancel'])->name('appointments.cancel');
         Route::get('invoices', PortalInvoiceController::class)->name('invoices');
+        Route::get('invoices/{invoice}/pdf', [PortalInvoiceController::class, 'pdf'])->name('invoices.pdf');
         Route::get('privacy', [PortalPrivacyController::class, 'index'])->name('privacy');
         Route::get('privacy/download', [PortalPrivacyController::class, 'download'])->name('privacy.download');
         Route::post('privacy/erasure', [PortalPrivacyController::class, 'requestErasure'])->name('privacy.erasure');

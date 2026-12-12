@@ -80,8 +80,8 @@ class InvoiceController extends Controller
     public function pdf(Request $request, Invoice $invoice): Response
     {
         $user = $request->user();
-        $allowed = $user->can('finance.view.all') || $user->can('finance.manage') || ($user->isStudent() && $user->candidate_id === $invoice->candidate_id);
-        abort_unless($allowed, 403);
+        // Staff only. Students download their own invoices through the portal route.
+        abort_unless($user->can('finance.view.all') || $user->can('finance.manage'), 403);
 
         $invoice->load(['candidate', 'items', 'payments']);
 

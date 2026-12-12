@@ -129,6 +129,14 @@ class User extends Authenticatable implements MustVerifyEmailContract
         return $this->hasRole(Role::CONSULTANT);
     }
 
+    /** The student account linked to this candidate record (users.candidate_id is the single source of truth). */
+    public function ownsCandidate(Candidate $candidate): bool
+    {
+        return $this->isStudent()
+            && $this->candidate_id !== null
+            && (int) $this->candidate_id === (int) $candidate->id;
+    }
+
     public function isStudent(): bool
     {
         return $this->hasRole(Role::STUDENT);

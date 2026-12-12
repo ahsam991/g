@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    /* Bump when the privacy notice changes, so consent records show which wording was accepted. */
+    'privacy_policy_version' => env('PRIVACY_POLICY_VERSION', '2026-12'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
