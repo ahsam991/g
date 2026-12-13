@@ -42,7 +42,10 @@ fi | grep -vE "$EXCLUDE" \
 tar -cf - -T "$STAGE/files.txt" | (cd "$APP" && tar -xf -)
 
 echo "3/6 Installing production PHP packages"
-composer install --working-dir="$APP" --no-dev --optimize-autoloader --no-interaction --no-progress --quiet
+composer install --working-dir="$APP" --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --quiet
+# Strip git history and build-only files that the site never reads (keeps the zip small).
+find "$APP/vendor" -type d -name .git -prune -exec rm -rf {} +
+rm -f "$APP/vendor/laravel/framework/bin/splitsh-lite"
 
 echo "4/6 Clearing caches built on this machine"
 rm -f "$APP"/bootstrap/cache/*.php
