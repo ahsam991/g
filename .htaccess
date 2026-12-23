@@ -1,0 +1,19 @@
+# Only used when the whole project is uploaded into public_html
+# (Hostinger main domain, where the document root cannot point at public/).
+# Every request is sent into public/, so .env, vendor, storage and the
+# source code can never be fetched from a browser.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Refuse dotfiles (.env, .git, .htaccess) with 404; .well-known stays open for SSL.
+    RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+Options -Indexes
